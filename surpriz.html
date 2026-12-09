@@ -9,6 +9,26 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
     
     <style>
+        /* Sağ Arka Plan Noel Baba Karakteri */
+        .santa-bg {
+            position: fixed;
+            right: 15px;
+            bottom: 0;
+            width: 240px;
+            max-width: 32vw;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.92;
+            filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.5));
+        }
+
+        @media (max-width: 600px) {
+            .santa-bg {
+                width: 130px;
+                right: 5px;
+                opacity: 0.65;
+            }
+        }
         
         :root {
             --primary-bg: #0b2418;
@@ -519,6 +539,7 @@
 
     <canvas id="snow-canvas"></canvas>
     <canvas id="confetti-canvas"></canvas>
+    <img src="./noel_baba.png" alt="Noel Baba" class="santa-bg">
 
     <div class="container">
         <header>
