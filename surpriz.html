@@ -7,16 +7,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
     <style>
+        
         :root {
-            --primary-bg: #0a162c;
-            --secondary-bg: #101d36;
-            --card-locked: #162644;
-            --accent-color: #ff6b6b;
-            --accent-hover: #ff8585;
-            --gold: #ffd166;
-            --text-color: #ffffff;
-            --secondary-text: #cbd5e1;
+            --primary-bg: #0b2418;
+            --secondary-bg: #133827;
+            --card-locked: #0e2c1e;
+            --accent-color: #d62828;
+            --accent-hover: #f77f00;
+            --gold: #fcbf49;
+            --text-color: #fff8f0;
+            --secondary-text: #d8e2dc;
         }
 
         * {
@@ -27,7 +29,7 @@
             font-family: 'Poppins', sans-serif;
             margin: 0;
             padding: 0;
-            background-color: var(--primary-bg);
+            background: radial-gradient(circle at top, #184e35 0%, #0b2418 70%, #06150e 100%);
             color: var(--text-color);
             min-height: 100vh;
             overflow-x: hidden;
@@ -487,6 +489,30 @@
                 font-size: 1.7rem;
             }
         }
+        /* Yılbaşı Ağacı & Işıklar */
+        .xmas-tree {
+            font-size: 4.2rem;
+            line-height: 1;
+            margin-bottom: 10px;
+            display: inline-block;
+            filter: drop-shadow(0 0 18px rgba(252, 191, 73, 0.65));
+            animation: treeGlow 2s infinite alternate ease-in-out;
+        }
+
+        @keyframes treeGlow {
+            from { transform: scale(1); filter: drop-shadow(0 0 12px rgba(252, 191, 73, 0.5)); }
+            to { transform: scale(1.06); filter: drop-shadow(0 0 26px rgba(252, 191, 73, 0.95)); }
+        }
+
+        .day-card.unlocked {
+            border-color: var(--gold);
+            background: linear-gradient(145deg, #1b4332, #2d6a4f);
+        }
+
+        .day-card.opened {
+            border-color: #ffccd5;
+            background: linear-gradient(145deg, #800f2f, #a4133c);
+        }
     </style>
 </head>
 <body>
@@ -496,8 +522,9 @@
 
     <div class="container">
         <header>
-            <h1>Yılbaşına Geri Sayım ❤️</h1>
-            <p>Yeni yıla kadar her gün senin için küçük bir sürpriz. Günü gelen pakete tıkla!</p>
+            <div class="xmas-tree">🎄</div>
+            <h1>Mutlu Yıllar Geri Sayımı ✨</h1>
+            <p>Yeni yıla kadar her gün senin için küçük bir sürpriz. Günü gelen pakete tıkla! 🎅🎁</p>
         </header>
 
         <div class="calendar-grid" id="calendar-grid"></div>
@@ -545,7 +572,7 @@
         bottom: 20px;
         right: 20px;
         z-index: 150;
-        background: #101d36;
+        background: #133827;
         color: #ff6b6b;
         border: 2px solid #ff6b6b;
         border-radius: 50%;
