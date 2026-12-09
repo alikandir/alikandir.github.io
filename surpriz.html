@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sana Özel Yılbaşı Takvimi ✨</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #0a162c;
+            --secondary-bg: #101d36;
+            --card-locked: #162644;
+            --accent-color: #ff6b6b;
+            --accent-hover: #ff8585;
+            --gold: #ffd166;
+            --text-color: #ffffff;
+            --secondary-text: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px 80px;
+            position: relative;
+            z-index: 2;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.4rem;
+            color: var(--accent-color);
+            margin: 0 0 10px;
+            text-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+
+        header p {
+            color: var(--secondary-text);
+            font-size: 1.05rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .day-card {
+            background-color: var(--secondary-bg);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+            user-select: none;
+        }
+
+        .day-card.unlocked {
+            border-color: var(--accent-color);
+            background: linear-gradient(145deg, #132342, #1a2f55);
+        }
+
+        .day-card.unlocked:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 12px 24px rgba(255, 107, 107, 0.25);
+        }
+
+        .day-card.opened {
+            border-color: var(--gold);
+            background: linear-gradient(145deg, #162847, #1f355c);
+        }
+
+        .day-card.locked {
+            background-color: var(--card-locked);
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .day-number {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .day-month {
+            font-size: 0.85rem;
+            color: var(--secondary-text);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-icon {
+            margin-top: 8px;
+            font-size: 1.2rem;
+        }
+
+        /* Modal (Hediye Penceresi) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 11, 24, 0.85);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .modal-box {
+            background-color: var(--secondary-bg);
+            border: 2px solid var(--accent-color);
+            border-radius: 16px;
+            max-width: 480px;
+            width: 100%;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-date {
+            display: inline-block;
+            background-color: rgba(255, 107, 107, 0.15);
+            color: var(--accent-color);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .modal-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.6rem;
+            margin: 0 0 15px;
+            color: var(--gold);
+        }
+
+        .modal-content {
+            color: var(--secondary-text);
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .modal-content img {
+            max-width: 100%;
+            max-height: 55vh;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-top: 12px;
+        }
+        .modal-link {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            text-decoration: none;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .modal-link:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Toast Bildirimi (Erken Tıklama Uyarısı) */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: var(--accent-color);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            z-index: 200;
+            transition: transform 0.3s ease;
+            text-align: center;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @media (max-width: 600px) {
+            .calendar-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+            header h1 {
+                font-size: 1.8rem;
+            }
+            .day-number {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="snow-canvas"></canvas>
+
+    <div class="container">
+        <header>
+            <h1>Yılbaşına Geri Sayım ❤️</h1>
+            <p>Yeni yıla kadar her gün senin için küçük bir sürpriz. Günü gelen kutuya tıkla!</p>
+        </header>
+
+        <div class="calendar-grid" id="calendar-grid"></div>
+    </div>
+
+    <!-- Hediye Penceresi -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-box">
+            <span class="modal-date" id="modal-date">9 Aralık</span>
+            <h2 class="modal-title" id="modal-title">Sürpriz Başlığı</h2>
+            <div class="modal-content" id="modal-content"></div>
+            <button class="close-btn" onclick="closeModal()">Kapat</button>
+        </div>
+    </div>
+
+    <!-- Erken Tıklama Uyarısı -->
+    <div class="toast" id="toast">Sabırsızlanma! Bu kutu için gününü beklemelisin 🤫</div>
+
+    <script>
+        // ==========================================
+        // BURADAKİ HEDİYELERİ DİLEDİĞİN GİBİ DÜZENLE
+        // ==========================================
+        const hediyeler = {
+            9: {
+                title: "İlk Gün Sürprizi!",
+                text: "Bu kar küresinde çok mutlu bir çift görebilirsin ❤️ Seneye yılbaşı bizmişiz",
+                // İstersen fotoğraf veya link ekleyebilirsin:
+                 image: "./kar_kuresi.jpeg"
+                // linkText: "Şarkımızı Dinle",
+                // linkUrl: "https://open.spotify.com/..."
+            },
+            10: {
+                title: "Film Gecesi Hakkı 🎬",
+                text: "Bu akşam (veya seçtiğin bir akşam) filmi tamamen sen seçiyorsun, itiraz hakkım yok. Patlamış mısırlar hazır!"
+            },
+            11: {
+                title: "Küçük Bir Not 💌",
+                text: "Birlikte oyun geliştirirken bile seninle vakit geçirmek dünyanın en keyifli şeyi. İyi ki varsın!"
+            },
+            12: { title: "12 Aralık Sürprizi 🎁", text: "Buraya 12 Aralık hediyeni yazabilirsin." },
+            13: { title: "13 Aralık Sürprizi 🎁", text: "Buraya 13 Aralık hediyeni yazabilirsin." },
+            14: { title: "14 Aralık Sürprizi 🎁", text: "Buraya 14 Aralık hediyeni yazabilirsin." },
+            15: { title: "15 Aralık Sürprizi 🎁", text: "Buraya 15 Aralık hediyeni yazabilirsin." },
+            16: { title: "16 Aralık Sürprizi 🎁", text: "Buraya 16 Aralık hediyeni yazabilirsin." },
+            17: { title: "17 Aralık Sürprizi 🎁", text: "Buraya 17 Aralık hediyeni yazabilirsin." },
+            18: { title: "18 Aralık Sürprizi 🎁", text: "Buraya 18 Aralık hediyeni yazabilirsin." },
+            19: { title: "19 Aralık Sürprizi 🎁", text: "Buraya 19 Aralık hediyeni yazabilirsin." },
+            20: { title: "20 Aralık Sürprizi 🎁", text: "Buraya 20 Aralık hediyeni yazabilirsin." },
+            21: { title: "21 Aralık Sürprizi 🎁", text: "Buraya 21 Aralık hediyeni yazabilirsin." },
+            22: { title: "22 Aralık Sürprizi 🎁", text: "Buraya 22 Aralık hediyeni yazabilirsin." },
+            23: { title: "23 Aralık Sürprizi 🎁", text: "Buraya 23 Aralık hediyeni yazabilirsin." },
+            24: { title: "24 Aralık Sürprizi 🎁", text: "Buraya 24 Aralık hediyeni yazabilirsin." },
+            25: { title: "25 Aralık Sürprizi 🎁", text: "Buraya 25 Aralık hediyeni yazabilirsin." },
+            26: { title: "26 Aralık Sürprizi 🎁", text: "Buraya 26 Aralık hediyeni yazabilirsin." },
+            27: { title: "27 Aralık Sürprizi 🎁", text: "Buraya 27 Aralık hediyeni yazabilirsin." },
+            28: { title: "28 Aralık Sürprizi 🎁", text: "Buraya 28 Aralık hediyeni yazabilirsin." },
+            29: { title: "29 Aralık Sürprizi 🎁", text: "Buraya 29 Aralık hediyeni yazabilirsin." },
+            30: { title: "30 Aralık Sürprizi 🎁", text: "Buraya 30 Aralık hediyeni yazabilirsin." },
+            31: { title: "Mutlu Yıllar Sevgilim! 🎆", text: "Yeni yıla seninle girmek en büyük hediye. Nice mutlu senelerimize!" }
+        };
+
+        // Tarih Kontrolü (Aralık ayı için)
+        const now = new Date();
+        const currentMonth = now.getMonth(); // 0 = Ocak, 11 = Aralık
+        const currentDay = now.getDate();
+
+        // Test etmek istersen aşağıdaki satırı açıp günü değiştirebilirsin:
+        // const effectiveDay = 15; 
+        const effectiveDay = (currentMonth === 11) ? currentDay : (currentMonth < 11 ? 0 : 31);
+
+        const grid = document.getElementById('calendar-grid');
+        const openedDays = JSON.parse(localStorage.getItem('openedAdventDays') || '[]');
+
+        for (let day = 9; day <= 31; day++) {
+            const card = document.createElement('div');
+            const isUnlocked = day <= effectiveDay;
+            const isOpened = openedDays.includes(day);
+
+            card.className = `day-card ${isUnlocked ? 'unlocked' : 'locked'} ${isOpened ? 'opened' : ''}`;
+            
+            card.innerHTML = `
+                <span class="day-number">${day}</span>
+                <span class="day-month">Aralık</span>
+                <span class="status-icon">${!isUnlocked ? '🔒' : (isOpened ? '✨' : '🎁')}</span>
+            `;
+
+            card.addEventListener('click', () => {
+                if (!isUnlocked) {
+                    showToast(`${day} Aralık henüz gelmedi! Biraz daha sabır 🤫`);
+                    return;
+                }
+                openGift(day, card);
+            });
+
+            grid.appendChild(card);
+        }
+
+        function openGift(day, cardElement) {
+            const gift = hediyeler[day] || { title: `${day} Aralık`, text: "Sürpriz hazırlanıyor..." };
+            
+            document.getElementById('modal-date').textContent = `${day} Aralık`;
+            document.getElementById('modal-title').textContent = gift.title;
+            
+            let contentHtml = `<p>${gift.text}</p>`;
+            if (gift.image) {
+                contentHtml += `<img src="${gift.image}" alt="Sürpriz Fotoğraf">`;
+            }
+            if (gift.linkUrl) {
+                contentHtml += `<a href="${gift.linkUrl}" target="_blank" class="modal-link">${gift.linkText || 'Tıkla'}</a>`;
+            }
+
+            document.getElementById('modal-content').innerHTML = contentHtml;
+            document.getElementById('modal').classList.add('active');
+
+            if (!openedDays.includes(day)) {
+                openedDays.push(day);
+                localStorage.setItem('openedAdventDays', JSON.stringify(openedDays));
+                cardElement.classList.add('opened');
+                cardElement.querySelector('.status-icon').textContent = '✨';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.id === 'modal') closeModal();
+        });
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // Kar Yağışı Efekti
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        const flakes = Array.from({ length: 70 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 3 + 1,
+            d: Math.random() * 1 + 0.5
+        }));
+
+        function drawSnow() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.beginPath();
+            for (let f of flakes) {
+                ctx.moveTo(f.x, f.y);
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            }
+            ctx.fill();
+            updateSnow();
+            requestAnimationFrame(drawSnow);
+        }
+
+        function updateSnow() {
+            for (let f of flakes) {
+                f.y += f.d;
+                f.x += Math.sin(f.y * 0.01) * 0.5;
+                if (f.y > height) {
+                    f.y = -5;
+                    f.x = Math.random() * width;
+                }
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        drawSnow();
+    </script>
+    <!-- Arka Plan Müziği -->
+<audio id="bg-music" loop preload="auto">
+    <source src="./all_i_want_for_christmas_is_you.mp3" type="audio/mpeg">
+</audio>
+
+<button id="music-toggle" title="Müziği Aç/Kapat" style="
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 150;
+    background: #101d36;
+    color: #ff6b6b;
+    border: 2px solid #ff6b6b;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    font-size: 1.4rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+">🔇</button>
+
+<script>
+    const music = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-toggle');
+    music.volume = 0.35; // Arka plan için ideal yumuşak ses seviyesi (%35)
+    let isPlaying = false;
+
+    function playMusic() {
+        music.play().then(() => {
+            isPlaying = true;
+            musicBtn.textContent = '🎵';
+            // İlk etkileşimden sonra dinleyicileri temizle
+            document.removeEventListener('click', playMusic);
+            document.removeEventListener('touchstart', playMusic);
+        }).catch(() => {
+            // Tarayıcı engellediyse ilk tıklamayı bekleyecek
+        });
+    }
+
+    // 1. Sayfa açılır açılmaz başlatmayı dene
+    window.addEventListener('load', playMusic);
+
+    // 2. Tarayıcı engellerse ekrana veya bir kutuya ilk dokunduğu an başlat
+    document.addEventListener('click', playMusic);
+    document.addEventListener('touchstart', playMusic);
+
+    // 3. Sağ alttaki butondan manuel aç/kapat
+    musicBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Üstteki document click tetiklenmesin
+        if (isPlaying) {
+            music.pause();
+            musicBtn.textContent = '🔇';
+            isPlaying = false;
+        } else {
+            music.play();
+            musicBtn.textContent = '🎵';
+            isPlaying = true;
+        }
+    });
+</script>
+</body>
+</html>
