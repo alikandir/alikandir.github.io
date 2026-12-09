@@ -49,6 +49,26 @@
                 opacity: 0.65;
             }
         }
+        /* Yılbaşı Kedisi Karakteri */
+        .cat-bg {
+            position: fixed;
+            right: 80px;
+            bottom: 500px;
+            width: 200px;
+            max-width: 22vw;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.95;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+        }
+
+        @media (max-width: 600px) {
+            .cat-bg {
+                width: 75px;
+                right: 115px;
+                opacity: 0.7;
+            }
+        }
         
         :root {
             --primary-bg: #0b2418;
@@ -569,6 +589,7 @@
     <canvas id="confetti-canvas"></canvas>
     <img src="./noel_baba.png" alt="Noel Baba" class="santa-bg">
     <img src="./elf.png" alt="Yılbaşı Elfi" class="elf-bg">
+    <img src="./kedi.png" alt="Yılbaşı Kedisi" class="cat-bg">
 
     <div class="container">
         <header>
