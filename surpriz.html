@@ -586,6 +586,29 @@
         justify-content: center;
         transition: transform 0.2s;
     ">🔇</button>
+    <!-- Kutuları Sıfırlama Butonu -->
+<button id="reset-btn" title="Paketleri Tekrar Kapat" onclick="
+    if (confirm('Açılan tüm hediye paketlerini tekrar kapatıp açılış animasyonunu sıfırlamak ister misin? 🎁')) {
+        localStorage.removeItem('openedAdventDays');
+        location.reload();
+    }
+" style="
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 150;
+    background: rgba(19, 56, 39, 0.85);
+    color: #fcbf49;
+    border: 1px solid rgba(252, 191, 73, 0.4);
+    border-radius: 25px;
+    padding: 8px 14px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    backdrop-filter: blur(4px);
+    transition: all 0.2s ease;
+">🔄 Tekrar Aç</button>
 
     <script>
         // ==========================================
@@ -904,6 +927,7 @@
                 isPlaying = true;
             }
         });
+        
     </script>
 </body>
 </html>
