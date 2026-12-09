@@ -34,15 +34,17 @@
             position: relative;
         }
 
-        #snow-canvas {
+        #snow-canvas, #confetti-canvas {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
             pointer-events: none;
-            z-index: 1;
         }
+
+        #snow-canvas { z-index: 1; }
+        #confetti-canvas { z-index: 250; }
 
         .container {
             max-width: 1000px;
@@ -90,8 +92,31 @@
             cursor: pointer;
             transition: all 0.3s ease;
             position: relative;
+            overflow: hidden;
             box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
             user-select: none;
+        }
+
+        .day-card.unlocked:not(.opened)::before {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 100%;
+            background: rgba(255, 107, 107, 0.14);
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        .day-card.unlocked:not(.opened)::after {
+            content: '';
+            position: absolute;
+            height: 14px;
+            width: 100%;
+            background: rgba(255, 107, 107, 0.14);
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
         }
 
         .day-card.unlocked {
@@ -100,8 +125,8 @@
         }
 
         .day-card.unlocked:hover {
-            transform: translateY(-6px) scale(1.02);
-            box-shadow: 0 12px 24px rgba(255, 107, 107, 0.25);
+            transform: translateY(-6px) scale(1.03);
+            box-shadow: 0 12px 24px rgba(255, 107, 107, 0.3);
         }
 
         .day-card.opened {
@@ -113,6 +138,11 @@
             background-color: var(--card-locked);
             opacity: 0.65;
             cursor: not-allowed;
+        }
+
+        .day-number, .day-month, .status-icon {
+            position: relative;
+            z-index: 2;
         }
 
         .day-number {
@@ -131,7 +161,183 @@
 
         .status-icon {
             margin-top: 8px;
-            font-size: 1.2rem;
+            font-size: 1.3rem;
+            transition: transform 0.3s ease;
+        }
+
+        .day-card.unlocked:not(.opened):hover .status-icon {
+            transform: scale(1.25) rotate(8deg);
+        }
+
+        /* Tıklamalı 3D Hediye Kutusu Sahnesi */
+        .unbox-stage {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 11, 24, 0.9);
+            backdrop-filter: blur(8px);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 180;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .unbox-stage.active {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .gift-box-wrapper {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .gift-box-wrapper:active {
+            transform: scale(0.93);
+        }
+
+        .gift-lid {
+            width: 174px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff7b7b, #e04848);
+            border-radius: 9px;
+            position: absolute;
+            top: 22px;
+            z-index: 3;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease;
+        }
+
+        .gift-lid::before, .gift-lid::after {
+            content: '';
+            position: absolute;
+            top: -24px;
+            width: 38px;
+            height: 26px;
+            border: 6px solid var(--gold);
+            border-radius: 50% 50% 0 50%;
+            transition: transform 0.3s ease;
+        }
+        .gift-lid::before { left: 48px; transform: rotate(-15deg); }
+        .gift-lid::after { right: 48px; border-radius: 50% 50% 50% 0; transform: rotate(15deg); }
+
+        .gift-lid-ribbon {
+            width: 26px;
+            height: 100%;
+            background: var(--gold);
+            margin: 0 auto;
+        }
+
+        .gift-body {
+            width: 154px;
+            height: 106px;
+            background: linear-gradient(135deg, #ff6b6b, #c93b3b);
+            border-radius: 0 0 14px 14px;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 15px 35px rgba(255, 107, 107, 0.35);
+            display: flex;
+            justify-content: center;
+        }
+
+        .gift-body-ribbon {
+            width: 26px;
+            height: 100%;
+            background: var(--gold);
+        }
+
+        .gift-glow {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: radial-gradient(circle, #fff 0%, #ffd166 45%, transparent 75%);
+            border-radius: 50%;
+            top: 52px;
+            z-index: 1;
+            opacity: 0;
+            transition: transform 0.5s ease-out, opacity 0.35s ease;
+        }
+
+        /* 1. Tıklama Durumu: Hafif aralanma */
+        .unbox-stage.step-1 .gift-lid {
+            transform: translateY(-10px) rotate(-4deg);
+        }
+        .unbox-stage.step-1 .gift-glow {
+            opacity: 0.45;
+            transform: scale(4);
+        }
+
+        /* 2. Tıklama Durumu: Daha fazla aralanma + parlama */
+        .unbox-stage.step-2 .gift-lid {
+            transform: translateY(-24px) rotate(6deg);
+        }
+        .unbox-stage.step-2 .gift-glow {
+            opacity: 0.85;
+            transform: scale(7);
+        }
+
+        /* 3. Tıklama Durumu: Kapak uçar! */
+        .unbox-stage.popped .gift-lid {
+            transform: translateY(-160px) rotate(-25deg) scale(1.08);
+            opacity: 0;
+        }
+        .unbox-stage.popped .gift-glow {
+            opacity: 1;
+            transform: scale(18);
+        }
+
+        /* Vuruş Sallanma Animasyonu */
+        @keyframes tapWobble {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.12) rotate(-8deg); }
+            50% { transform: scale(1.15) rotate(8deg); }
+            75% { transform: scale(1.08) rotate(-4deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .wobble-now {
+            animation: tapWobble 0.4s ease;
+        }
+
+        .unbox-text {
+            margin-top: 32px;
+            font-family: 'Montserrat', sans-serif;
+            color: var(--gold);
+            font-size: 1.15rem;
+            text-align: center;
+            padding: 0 20px;
+            letter-spacing: 0.4px;
+        }
+
+        /* Tıklama İlerleme Noktaları */
+        .tap-dots {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .tap-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid var(--gold);
+            transition: all 0.25s ease;
+        }
+
+        .tap-dot.filled {
+            background: var(--gold);
+            box-shadow: 0 0 10px var(--gold);
+            transform: scale(1.2);
         }
 
         /* Modal (Hediye Penceresi) */
@@ -146,25 +352,36 @@
             display: none;
             justify-content: center;
             align-items: center;
-            z-index: 100;
+            z-index: 200;
             padding: 20px;
         }
 
         .modal-overlay.active {
             display: flex;
-            animation: fadeIn 0.25s ease;
         }
 
         .modal-box {
             background-color: var(--secondary-bg);
-            border: 2px solid var(--accent-color);
-            border-radius: 16px;
+            border: 2px solid var(--gold);
+            border-radius: 18px;
             max-width: 480px;
             width: 100%;
             padding: 30px;
             text-align: center;
             position: relative;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 209, 102, 0.15);
+            animation: giftReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes giftReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(45px) scale(0.82);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
         .modal-date {
@@ -194,11 +411,13 @@
 
         .modal-content img {
             max-width: 100%;
-            max-height: 55vh;
+            max-height: 52vh;
             object-fit: contain;
-            border-radius: 10px;
+            border-radius: 12px;
             margin-top: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
         }
+
         .modal-link {
             display: inline-block;
             background-color: var(--accent-color);
@@ -219,7 +438,7 @@
             background: rgba(255, 255, 255, 0.1);
             border: none;
             color: white;
-            padding: 10px 24px;
+            padding: 10px 26px;
             border-radius: 8px;
             cursor: pointer;
             font-family: 'Poppins', sans-serif;
@@ -231,7 +450,6 @@
             background: rgba(255, 255, 255, 0.2);
         }
 
-        /* Toast Bildirimi (Erken Tıklama Uyarısı) */
         .toast {
             position: fixed;
             bottom: 30px;
@@ -243,7 +461,7 @@
             border-radius: 30px;
             font-weight: 600;
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-            z-index: 200;
+            z-index: 300;
             transition: transform 0.3s ease;
             text-align: center;
         }
@@ -253,8 +471,8 @@
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
 
         @media (max-width: 600px) {
@@ -274,14 +492,34 @@
 <body>
 
     <canvas id="snow-canvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
 
     <div class="container">
         <header>
             <h1>Yılbaşına Geri Sayım ❤️</h1>
-            <p>Yeni yıla kadar her gün senin için küçük bir sürpriz. Günü gelen kutuya tıkla!</p>
+            <p>Yeni yıla kadar her gün senin için küçük bir sürpriz. Günü gelen pakete tıkla!</p>
         </header>
 
         <div class="calendar-grid" id="calendar-grid"></div>
+    </div>
+
+    <!-- Tıklamalı Kutu Açılış Sahnesi -->
+    <div class="unbox-stage" id="unbox-stage">
+        <div class="gift-box-wrapper" id="gift-box-wrapper">
+            <div class="gift-glow"></div>
+            <div class="gift-lid">
+                <div class="gift-lid-ribbon"></div>
+            </div>
+            <div class="gift-body">
+                <div class="gift-body-ribbon"></div>
+            </div>
+        </div>
+        <div class="unbox-text" id="unbox-text">Paketi açmak için üzerine tıkla! 🎁</div>
+        <div class="tap-dots">
+            <span class="tap-dot" id="dot-1"></span>
+            <span class="tap-dot" id="dot-2"></span>
+            <span class="tap-dot" id="dot-3"></span>
+        </div>
     </div>
 
     <!-- Hediye Penceresi -->
@@ -297,18 +535,40 @@
     <!-- Erken Tıklama Uyarısı -->
     <div class="toast" id="toast">Sabırsızlanma! Bu kutu için gününü beklemelisin 🤫</div>
 
+    <!-- Arka Plan Müziği -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="./sarki.mp3" type="audio/mpeg">
+    </audio>
+
+    <button id="music-toggle" title="Müziği Aç/Kapat" style="
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 150;
+        background: #101d36;
+        color: #ff6b6b;
+        border: 2px solid #ff6b6b;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        font-size: 1.4rem;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s;
+    ">🔇</button>
+
     <script>
         // ==========================================
         // BURADAKİ HEDİYELERİ DİLEDİĞİN GİBİ DÜZENLE
         // ==========================================
         const hediyeler = {
             9: {
-                title: "İlk Gün Sürprizi!",
-                text: "Bu kar küresinde çok mutlu bir çift görebilirsin ❤️ Seneye yılbaşı bizmişiz",
-                // İstersen fotoğraf veya link ekleyebilirsin:
-                 image: "./kar_kuresi.jpeg"
-                // linkText: "Şarkımızı Dinle",
-                // linkUrl: "https://open.spotify.com/..."
+                title: "İlk Gün Sürprizi! ❄️",
+                text: "Yeni yıla kadar her gün burada küçük bir parçam seninle olacak. Kar küresinin içinde çok tatlı bir çift görebilirsin ❤️",
+                image: "./kar_kuresi.jpeg"
             },
             10: {
                 title: "Film Gecesi Hakkı 🎬",
@@ -316,7 +576,7 @@
             },
             11: {
                 title: "Küçük Bir Not 💌",
-                text: "Birlikte oyun geliştirirken bile seninle vakit geçirmek dünyanın en keyifli şeyi. İyi ki varsın!"
+                text: "Mesafeler ne olursa olsun her an aklımdasın. İyi ki varsın!"
             },
             12: { title: "12 Aralık Sürprizi 🎁", text: "Buraya 12 Aralık hediyeni yazabilirsin." },
             13: { title: "13 Aralık Sürprizi 🎁", text: "Buraya 13 Aralık hediyeni yazabilirsin." },
@@ -342,15 +602,21 @@
 
         // Tarih Kontrolü (Aralık ayı için)
         const now = new Date();
-        const currentMonth = now.getMonth(); // 0 = Ocak, 11 = Aralık
+        const currentMonth = now.getMonth();
         const currentDay = now.getDate();
-
-        // Test etmek istersen aşağıdaki satırı açıp günü değiştirebilirsin:
-        // const effectiveDay = 15; 
         const effectiveDay = (currentMonth === 11) ? currentDay : (currentMonth < 11 ? 0 : 31);
 
         const grid = document.getElementById('calendar-grid');
         const openedDays = JSON.parse(localStorage.getItem('openedAdventDays') || '[]');
+
+        // Tıklamalı Kutu Açılış Değişkenleri
+        const stage = document.getElementById('unbox-stage');
+        const boxWrapper = document.getElementById('gift-box-wrapper');
+        const unboxText = document.getElementById('unbox-text');
+        let activeDay = null;
+        let activeCard = null;
+        let tapCount = 0;
+        let isPopping = false;
 
         for (let day = 9; day <= 31; day++) {
             const card = document.createElement('div');
@@ -370,13 +636,70 @@
                     showToast(`${day} Aralık henüz gelmedi! Biraz daha sabır 🤫`);
                     return;
                 }
-                openGift(day, card);
+                handleCardClick(day, card);
             });
 
             grid.appendChild(card);
         }
 
-        function openGift(day, cardElement) {
+        function handleCardClick(day, cardElement) {
+            if (openedDays.includes(day)) {
+                showGiftModal(day, cardElement);
+                return;
+            }
+
+            // Tıklamalı kutu sahnesini sıfırla ve aç
+            activeDay = day;
+            activeCard = cardElement;
+            tapCount = 0;
+            isPopping = false;
+
+            stage.className = 'unbox-stage active';
+            unboxText.textContent = `${day} Aralık paketini açmak için tıkla! 🎁`;
+            document.getElementById('dot-1').classList.remove('filled');
+            document.getElementById('dot-2').classList.remove('filled');
+            document.getElementById('dot-3').classList.remove('filled');
+        }
+
+        // Kutu sahnesine her tıklandığında çalışır
+        stage.addEventListener('click', () => {
+            if (isPopping || activeDay === null) return;
+
+            tapCount++;
+
+            // Vuruş sallanma animasyonunu yeniden tetikle
+            boxWrapper.classList.remove('wobble-now');
+            void boxWrapper.offsetWidth; // reflow
+            boxWrapper.classList.add('wobble-now');
+
+            if (tapCount === 1) {
+                stage.classList.add('step-1');
+                document.getElementById('dot-1').classList.add('filled');
+                unboxText.textContent = "Kurdele çözüldü! Biraz daha tıkla... 🎀";
+            } else if (tapCount === 2) {
+                stage.classList.remove('step-1');
+                stage.classList.add('step-2');
+                document.getElementById('dot-2').classList.add('filled');
+                unboxText.textContent = "Işık sızıyor, son bir dokunuş! ✨";
+            } else if (tapCount >= 3) {
+                isPopping = true;
+                document.getElementById('dot-3').classList.add('filled');
+                stage.classList.remove('step-2');
+                stage.classList.add('popped');
+                unboxText.textContent = "Sürpriz! 🎉";
+                launchConfetti();
+
+                setTimeout(() => {
+                    stage.classList.remove('active', 'popped');
+                    showGiftModal(activeDay, activeCard);
+                    activeDay = null;
+                    activeCard = null;
+                    isPopping = false;
+                }, 750);
+            }
+        });
+
+        function showGiftModal(day, cardElement) {
             const gift = hediyeler[day] || { title: `${day} Aralık`, text: "Sürpriz hazırlanıyor..." };
             
             document.getElementById('modal-date').textContent = `${day} Aralık`;
@@ -420,6 +743,63 @@
             }, 2500);
         }
 
+        // Konfeti Efekti
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let cWidth = confettiCanvas.width = window.innerWidth;
+        let cHeight = confettiCanvas.height = window.innerHeight;
+        let confettiPieces = [];
+        let confettiAnimId = null;
+
+        function launchConfetti() {
+            const colors = ['#ff6b6b', '#ffd166', '#ffffff', '#4ecdc4', '#ff9f1c'];
+            confettiPieces = Array.from({ length: 90 }, () => ({
+                x: cWidth / 2,
+                y: cHeight / 2 - 20,
+                vx: (Math.random() - 0.5) * 16,
+                vy: (Math.random() - 0.8) * 16,
+                size: Math.random() * 8 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rot: Math.random() * 360,
+                vRot: (Math.random() - 0.5) * 12,
+                alpha: 1
+            }));
+
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            cCtx.clearRect(0, 0, cWidth, cHeight);
+            let activeCount = 0;
+
+            for (let p of confettiPieces) {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.38;
+                p.vx *= 0.98;
+                p.rot += p.vRot;
+                p.alpha -= 0.012;
+
+                if (p.alpha > 0) {
+                    activeCount++;
+                    cCtx.save();
+                    cCtx.globalAlpha = Math.max(0, p.alpha);
+                    cCtx.translate(p.x, p.y);
+                    cCtx.rotate((p.rot * Math.PI) / 180);
+                    cCtx.fillStyle = p.color;
+                    cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    cCtx.restore();
+                }
+            }
+
+            if (activeCount > 0) {
+                confettiAnimId = requestAnimationFrame(animateConfetti);
+            } else {
+                cCtx.clearRect(0, 0, cWidth, cHeight);
+            }
+        }
+
         // Kar Yağışı Efekti
         const canvas = document.getElementById('snow-canvas');
         const ctx = canvas.getContext('2d');
@@ -460,73 +840,43 @@
         window.addEventListener('resize', () => {
             width = canvas.width = window.innerWidth;
             height = canvas.height = window.innerHeight;
+            cWidth = confettiCanvas.width = window.innerWidth;
+            cHeight = confettiCanvas.height = window.innerHeight;
         });
 
         drawSnow();
-    </script>
-    <!-- Arka Plan Müziği -->
-<audio id="bg-music" loop preload="auto">
-    <source src="./all_i_want_for_christmas_is_you.mp3" type="audio/mpeg">
-</audio>
 
-<button id="music-toggle" title="Müziği Aç/Kapat" style="
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 150;
-    background: #101d36;
-    color: #ff6b6b;
-    border: 2px solid #ff6b6b;
-    border-radius: 50%;
-    width: 50px;
-    height: 50px;
-    font-size: 1.4rem;
-    cursor: pointer;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.2s;
-">🔇</button>
+        // Arka Plan Müziği Kontrolü
+        const music = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-toggle');
+        music.volume = 0.35;
+        let isPlaying = false;
 
-<script>
-    const music = document.getElementById('bg-music');
-    const musicBtn = document.getElementById('music-toggle');
-    music.volume = 0.35; // Arka plan için ideal yumuşak ses seviyesi (%35)
-    let isPlaying = false;
-
-    function playMusic() {
-        music.play().then(() => {
-            isPlaying = true;
-            musicBtn.textContent = '🎵';
-            // İlk etkileşimden sonra dinleyicileri temizle
-            document.removeEventListener('click', playMusic);
-            document.removeEventListener('touchstart', playMusic);
-        }).catch(() => {
-            // Tarayıcı engellediyse ilk tıklamayı bekleyecek
-        });
-    }
-
-    // 1. Sayfa açılır açılmaz başlatmayı dene
-    window.addEventListener('load', playMusic);
-
-    // 2. Tarayıcı engellerse ekrana veya bir kutuya ilk dokunduğu an başlat
-    document.addEventListener('click', playMusic);
-    document.addEventListener('touchstart', playMusic);
-
-    // 3. Sağ alttaki butondan manuel aç/kapat
-    musicBtn.addEventListener('click', (e) => {
-        e.stopPropagation(); // Üstteki document click tetiklenmesin
-        if (isPlaying) {
-            music.pause();
-            musicBtn.textContent = '🔇';
-            isPlaying = false;
-        } else {
-            music.play();
-            musicBtn.textContent = '🎵';
-            isPlaying = true;
+        function playMusic() {
+            music.play().then(() => {
+                isPlaying = true;
+                musicBtn.textContent = '🎵';
+                document.removeEventListener('click', playMusic);
+                document.removeEventListener('touchstart', playMusic);
+            }).catch(() => {});
         }
-    });
-</script>
+
+        window.addEventListener('load', playMusic);
+        document.addEventListener('click', playMusic);
+        document.addEventListener('touchstart', playMusic);
+
+        musicBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (isPlaying) {
+                music.pause();
+                musicBtn.textContent = '🔇';
+                isPlaying = false;
+            } else {
+                music.play();
+                musicBtn.textContent = '🎵';
+                isPlaying = true;
+            }
+        });
+    </script>
 </body>
 </html>
