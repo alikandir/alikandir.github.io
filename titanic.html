@@ -217,6 +217,27 @@
       border-color: #f5d08a;
       color: #f5d08a;
     }
+    .rotate-notice {
+      display: none;
+    }
+
+    @media screen and (max-width: 900px) and (orientation: portrait) {
+      .rotate-notice {
+        position: fixed;
+        inset: 0;
+        background: rgba(8, 11, 17, 0.96);
+        z-index: 999;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        text-align: center;
+        padding: 24px;
+        color: #f5d08a;
+        font-size: 1.2rem;
+      }
+    }
   </style>
 </head>
 <body>
