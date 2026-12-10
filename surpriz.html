@@ -698,8 +698,10 @@
                 image: "./enerci.jpg"
             },
             11: {
-                title: "Küçük Bir Not 💌",
-                text: "Mesafeler ne olursa olsun her an aklımdasın. İyi ki varsın!"
+                title: "Biletin Hazır 🚢",
+                text: "Sana özel film gösterimine davetlisin! İyi seyirler balım!🍿",
+                linkUrl: "titanic.html",
+                linkText: "Hikayemizi İzle ✨"
             },
             12: { title: "12 Aralık Sürprizi 🎁", text: "Buraya 12 Aralık hediyeni yazabilirsin." },
             13: { title: "13 Aralık Sürprizi 🎁", text: "Buraya 13 Aralık hediyeni yazabilirsin." },
@@ -722,7 +724,8 @@
             30: { title: "30 Aralık Sürprizi 🎁", text: "Buraya 30 Aralık hediyeni yazabilirsin." },
             31: { title: "Mutlu Yıllar Sevgilim! 🎆", text: "Yeni yıla seninle girmek en büyük hediye. Nice mutlu senelerimize!" }
         };
-
+        
+        
         // Tarih Kontrolü (Aralık ayı için)
         const now = new Date();
         const currentMonth = now.getMonth();
@@ -766,6 +769,7 @@
 
             grid.appendChild(card);
         }
+        
 
         function handleCardClick(day, cardElement) {
             if (openedDays.includes(day)) {
@@ -835,7 +839,7 @@
                 contentHtml += `<img src="${gift.image}" alt="Sürpriz Fotoğraf">`;
             }
             if (gift.linkUrl) {
-                contentHtml += `<a href="${gift.linkUrl}" target="_blank" class="modal-link">${gift.linkText || 'Tıkla'}</a>`;
+                contentHtml += `<a href="${gift.linkUrl}" class="modal-link">${gift.linkText || 'Tıkla'}</a>`;
             }
 
             document.getElementById('modal-content').innerHTML = contentHtml;

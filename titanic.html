@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Titanic</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #0b0e14;
+      color: #f3efe6;
+      font-family: 'Georgia', serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+    }
+
+    /* Giriş ekranı */
+    .start-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #141b29 0%, #080b11 100%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      text-align: center;
+      padding: 20px;
+      transition: opacity 0.7s ease;
+    }
+
+    .start-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .start-overlay h1 {
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      color: #f5d08a;
+      font-weight: normal;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      text-shadow: 0 4px 25px rgba(245, 208, 138, 0.25);
+    }
+
+    .start-btn {
+      background: #f5d08a;
+      color: #0b0e14;
+      font-family: 'Georgia', serif;
+      font-weight: bold;
+      padding: 14px 36px;
+      font-size: 16px;
+      letter-spacing: 1px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(245, 208, 138, 0.25);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .start-btn:hover {
+      background: #ffe0a3;
+      color: #0b0e14;
+      transform: scale(1.04);
+    }
+
+    /* Arka plan bulanık ambiyans */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      filter: blur(35px) brightness(0.3);
+      transform: scale(1.1);
+      transition: background-image 1s ease-in-out;
+      z-index: 0;
+    }
+
+    /* Üst ilerleme çubukları */
+    .progress-container {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 1100px);
+      display: flex;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .progress-segment {
+      flex: 1;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #f5d08a;
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    .progress-segment.done .progress-fill {
+      width: 100%;
+    }
+
+    /* Ana sahne alanı */
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: min(94vw, 1200px);
+      aspect-ratio: 16 / 9;
+      max-height: 80vh;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
+      border: 1px solid rgba(245, 208, 138, 0.25);
+      background: #111;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 0.9s ease-in-out, transform 5s ease-out;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Sağ/Sol tıklama alanları */
+    .nav-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 30%;
+      z-index: 5;
+      cursor: pointer;
+    }
+    .nav-zone.prev { left: 0; }
+    .nav-zone.next { right: 0; }
+
+    /* Alt kontroller */
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 20, 30, 0.78);
+      backdrop-filter: blur(10px);
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    button {
+      background: none;
+      border: none;
+      color: #f3efe6;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    button:hover {
+      background: rgba(245, 208, 138, 0.2);
+      color: #f5d08a;
+    }
+
+    .counter {
+      font-size: 14px;
+      color: #c8c2b6;
+      min-width: 55px;
+      text-align: center;
+    }
+    .back-link {
+      position: fixed;
+      top: 32px;
+      left: 20px;
+      z-index: 25;
+      color: #f3efe6;
+      text-decoration: none;
+      font-size: 14px;
+      background: rgba(15, 20, 30, 0.78);
+      backdrop-filter: blur(10px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: all 0.2s ease;
+    }
+
+    .back-link:hover {
+      border-color: #f5d08a;
+      color: #f5d08a;
+    }
+  </style>
+</head>
+<body>
+  
+  <a href="surpriz.html" class="back-link">← Takvime Dön</a>
+
+  <!-- Müzik -->
+  <audio id="bgMusic" src="titanic/muzik.mp3" loop preload="auto"></audio>
+
+  <!-- Giriş Ekranı -->
+  <div class="start-overlay" id="startOverlay">
+    <h1>Titanic</h1>
+    <button class="start-btn" id="startBtn">Başlat ▶</button>
+  </div>
+
+  <!-- Arka Plan Ambiyansı -->
+  <div class="ambient-bg" id="ambientBg"></div>
+
+  <!-- Üst İlerleme Çubuğu -->
+  <div class="progress-container" id="progressContainer"></div>
+
+  <!-- Sahne -->
+  <div class="stage">
+    <div class="nav-zone prev" id="prevZone" title="Önceki"></div>
+    <div class="nav-zone next" id="nextZone" title="Sonraki"></div>
+    <img id="slideA" class="slide" alt="Sahne" />
+    <img id="slideB" class="slide" alt="Sahne" />
+  </div>
+
+  <!-- Kontroller -->
+  <div class="controls">
+    <button id="prevBtn">◀ Önceki</button>
+    <button id="playPauseBtn">❚❚ Duraklat</button>
+    <span class="counter" id="counter">1 / 17</span>
+    <button id="nextBtn">Sonraki ▶</button>
+    <button id="muteBtn">🔊</button>
+  </div>
+
+  <script>
+    // --- AYARLAR ---
+    // 8. resim hariç 17 görselin dosya numaraları
+    const SLIDE_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+    const TOTAL_SLIDES = SLIDE_NUMBERS.length;
+    const FOLDER_PATH = 'titanic';
+    const IMAGE_EXT = 'jpeg';
+    const SLIDE_DURATION = 4000;
+
+    let currentIndex = 0;
+    let isPlaying = false;
+    let progress = 0;
+    let lastTime = null;
+    let activeImg = 'A';
+
+    const slideA = document.getElementById('slideA');
+    const slideB = document.getElementById('slideB');
+    const ambientBg = document.getElementById('ambientBg');
+    const progressContainer = document.getElementById('progressContainer');
+    const counter = document.getElementById('counter');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const bgMusic = document.getElementById('bgMusic');
+    const muteBtn = document.getElementById('muteBtn');
+    const startOverlay = document.getElementById('startOverlay');
+
+    // İlerleme çubuklarını oluştur
+    const fills = [];
+    const segments = [];
+    for (let i = 0; i < TOTAL_SLIDES; i++) {
+      const seg = document.createElement('div');
+      seg.className = 'progress-segment';
+      const fill = document.createElement('div');
+      fill.className = 'progress-fill';
+      seg.appendChild(fill);
+      seg.addEventListener('click', () => goToSlide(i));
+      progressContainer.appendChild(seg);
+      segments.push(seg);
+      fills.push(fill);
+    }
+
+    // Görselleri önceden yükle
+    SLIDE_NUMBERS.forEach((num) => {
+      const preload = new Image();
+      preload.src = `${FOLDER_PATH}/${num}.${IMAGE_EXT}`;
+    });
+
+    function showSlide(index) {
+      const fileNum = SLIDE_NUMBERS[index];
+      const src = `${FOLDER_PATH}/${fileNum}.${IMAGE_EXT}`;
+      const incoming = activeImg === 'A' ? slideB : slideA;
+      const outgoing = activeImg === 'A' ? slideA : slideB;
+
+      incoming.src = src;
+      incoming.style.transition = 'none';
+      incoming.classList.remove('active');
+      void incoming.offsetWidth;
+      incoming.style.transition = 'opacity 0.9s ease-in-out, transform 5s ease-out';
+      incoming.classList.add('active');
+
+      outgoing.classList.remove('active');
+      activeImg = activeImg === 'A' ? 'B' : 'A';
+
+      ambientBg.style.backgroundImage = `url('${src}')`;
+      counter.textContent = `${index + 1} / ${TOTAL_SLIDES}`;
+
+      segments.forEach((seg, idx) => {
+        seg.classList.toggle('done', idx < index);
+        if (idx !== index) fills[idx].style.width = idx < index ? '100%' : '0%';
+      });
+    }
+
+    function goToSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= TOTAL_SLIDES) {
+        isPlaying = false;
+        playPauseBtn.textContent = '↻ Tekrar';
+        fills[TOTAL_SLIDES - 1].style.width = '100%';
+        return;
+      }
+      currentIndex = index;
+      progress = 0;
+      showSlide(currentIndex);
+    }
+
+    function togglePlay() {
+      if (currentIndex === TOTAL_SLIDES - 1 && progress >= SLIDE_DURATION) {
+        goToSlide(0);
+        isPlaying = true;
+        playPauseBtn.textContent = '❚❚ Duraklat';
+        if (bgMusic.paused && !bgMusic.muted) bgMusic.play().catch(() => {});
+        return;
+      }
+      isPlaying = !isPlaying;
+      playPauseBtn.textContent = isPlaying ? '❚❚ Duraklat' : '▶ Devam';
+      if (isPlaying && bgMusic.paused && !bgMusic.muted) {
+        bgMusic.play().catch(() => {});
+      }
+    }
+
+    function loop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const delta = timestamp - lastTime;
+      lastTime = timestamp;
+
+      if (isPlaying) {
+        progress += delta;
+        const pct = Math.min((progress / SLIDE_DURATION) * 100, 100);
+        fills[currentIndex].style.width = `${pct}%`;
+
+        if (progress >= SLIDE_DURATION) {
+          goToSlide(currentIndex + 1);
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+
+    // Başlat butonuna tıklanınca hem slaytı hem müziği başlat
+    document.getElementById('startBtn').addEventListener('click', () => {
+      startOverlay.classList.add('hidden');
+      bgMusic.volume = 0.7;
+      bgMusic.play().catch(() => {});
+      goToSlide(0);
+      isPlaying = true;
+      lastTime = null;
+      requestAnimationFrame(loop);
+    });
+
+    muteBtn.addEventListener('click', () => {
+      bgMusic.muted = !bgMusic.muted;
+      if (!bgMusic.muted && bgMusic.paused) {
+        bgMusic.play().catch(() => {});
+      }
+      muteBtn.textContent = bgMusic.muted ? '🔇' : '🔊';
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => goToSlide(currentIndex - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => goToSlide(currentIndex + 1));
+    document.getElementById('prevZone').addEventListener('click', () => goToSlide(currentIndex - 1));
+    document.getElementById('nextZone').addEventListener('click', () => goToSlide(currentIndex + 1));
+    playPauseBtn.addEventListener('click', togglePlay);
+
+    window.addEventListener('keydown', (e) => {
+      if (!startOverlay.classList.contains('hidden')) return;
+      if (e.key === 'ArrowRight') goToSlide(currentIndex + 1);
+      if (e.key === 'ArrowLeft') goToSlide(currentIndex - 1);
+      if (e.key === ' ') {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+  </script>
+</body>
+</html>
