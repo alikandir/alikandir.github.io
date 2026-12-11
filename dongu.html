@@ -36,16 +36,32 @@
       pointer-events: none;
       z-index: 1;
     }
-    .story-image {
+
+    .story-figure {
+      margin: 24px 0;
+      background: rgba(10, 20, 35, 0.65);
+      border: 1px solid rgba(252, 191, 73, 0.3);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .story-figure img {
       width: 100%;
-      max-height: 340px;
+      height: auto;
       object-fit: cover;
-      border-radius: 14px;
-      margin: 18px 0;
-      border: 1px solid rgba(252, 191, 73, 0.35);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
       display: block;
     }
+
+    .story-caption {
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      font-style: italic;
+      text-align: center;
+      border-top: 1px solid rgba(252, 191, 73, 0.15);
+    }
+
     .back-btn {
       position: fixed;
       top: 18px;
@@ -277,12 +293,16 @@
           metin: [
             "31 Aralık gecesi, saat 23:00.",
             "Dışarıda yılın son karı sokağın üzerine sessizce inerken, içeride salon lambasının loş ışığı ve duvar saatinin düzenli tik-takları odayı dolduruyor. Ali ve Ayça yılbaşına girmeye bir saat kala masanın başında oturuyorlar. Önlerinde henüz yeni demlenmiş iki sıcak içecek var; televizyonda ise yılbaşı özel programının neşeli uğultusu arka planda akıyor.",
-            "Saat 23:58 olduğunda geri sayım heyecanı başlıyor. 23:59’a girildiğinde sokaktan tek tük ilk havai fişek sesleri yükselmeye başlıyor. Ali ve Ayça tam birbirlerine dönüp gülümserken, saat 23:59:59’da oda bir anlığına garip bir sessizliğe gömülüyor.",
+            
+            { resim: "./dongu/1_1.jpeg"},
+            "Saat 23:58 olduğunda geri sayım heyecanı başlıyor. 23:59’a girildiğinde sokaktan tek tük ilk havai fişek sesleri yükselmeye başlıyor.",
+            
+            "Ali ve Ayça tam birbirlerine dönüp gülümserken, saat 23:59:59’da oda bir anlığına garip bir sessizliğe gömülüyor.",
             "Televizyondaki görüntü titreyip kararıyor, salon lambası hafifçe sönüp yanıyor ve ikisinin de kulaklarında derinden gelen metalik bir uğultu yankılanıyor. Gözlerini kırptıklarında televizyon ekranındaki dijital saat yeniden 23:00’ü gösteriyor. Masadaki sıcak içecekler yeniden dumanı tüter halde, az önce yarısına geldikleri atıştırmalık tabağı ise hiç dokunulmamış gibi duruyor.",
             "İlk başta bunu garip bir yayın hatası ya da anlık bir dalgınlık sanıyorlar. Ta ki saat tam 23:04’te alt kattaki dairenin kapısı birebir aynı sertlikte çarpana ve 23:09’da caddeden geçen ambulansın sireni az önceki noktada aynı şekilde kesilene kadar.",
-            "Zaman, 23:00 ile 23:59 arasına sıkışıp kalmıştır. Telefonların saati bile 23:12’de sabitlenmiş gibi akıyor ve az önce attıkları hiçbir mesaj geçmişte görünmüyor. Bu turun bitmesine yaklaşık 45 dakika var."
+            "Ali ve Ayça birbirine bakarak aynı şeyi düşünüyordu: Zaman gerçekten geriye mi dönmüştü? Telefonların saati 23:12’yi gösterirken az önce attıkları yılbaşı mesajlarının hiçbirinin mesaj geçmişinde olmadığını fark ediyorlar."
           ],
-          soru: "İlk döngüde ne yapıyorsunuz?",
+          soru: "Ne yapıyorsunuz?",
           secenekler: [
             {
               kod: "A",
@@ -291,8 +311,8 @@
             },
             {
               kod: "B",
-              baslik: "Evde Kalıp Döngünün Kurallarını Test Edin",
-              aciklama: "Dışarı çıkmak yerine evde kalıp eşyaların, telefonların ve pencereden görünen sokağın tam olarak nasıl tekrar ettiğini saniye saniye inceleyin."
+              baslik: "Evde Kalın ve Her Şeyi İnceleyin",
+              aciklama: "Dışarı çıkmak yerine evde kalıp eşyaları, telefonları ve pencereden görünen sokakta neler olup bittiğini saniye saniye inceleyin."
             }
           ]
         }
@@ -303,7 +323,6 @@
           gunEtiketi: "2. Bölüm • Sokağın İzi",
           saat: "23:18",
           baslik: "Kalabalıktaki Tek Yabancı",
-          // gorseller: ["./2a_paltolu.jpeg"], // 1 veya 2 dosya adı yazabilirsin
           metin: [
             "Dün gece montlarınızı kapıp sokağa fırladığınızda, mahallenin geri kalanı hiçbir şeyden habersiz yılbaşı heyecanını yaşıyordu. Caddeden geçen arabalar, köşedeki büfenin önündeki kalabalık, hatta kaldırımın kenarında patilerini yalayan tekir kedi bile sıradan bir gecenin parçası gibiydi. Ama tam 23:59'da sokak lambaları cızırdadı, hava ağırlaştı ve gözlerinizi açtığınızda kendinizi yeniden salonunuzda, saat 23:00'te buldunuz.",
             "Bu kez hiç vakit kaybetmeden yeniden sokağa iniyorsunuz — ve asıl ürpertici gerçeği o an görüyorsunuz.",
@@ -403,8 +422,8 @@
           secenekler: ORTAK_3_SECENEKLER
         }
       },
+
       4: {
-        // 3. günde A (Ön dükkana sızıp pirinç anahtarı almak) seçildiyse
         "A": {
           gunEtiketi: "4. Bölüm • Kırılma Noktası",
           saat: "23:48",
@@ -430,7 +449,6 @@
           ]
         },
 
-        // 3. günde B (Arka odadaki ana saatin başına geçmek) seçildiyse
         "B": {
           gunEtiketi: "4. Bölüm • Kırılma Noktası",
           saat: "23:48",
@@ -456,8 +474,8 @@
           ]
         }
       },
+
       5: {
-        // 4. günde A (Ustayla yüzleşip ikna etmek) seçildiyse
         "A": {
           gunEtiketi: "5. Bölüm • Büyük Final",
           saat: "00:00",
@@ -473,7 +491,6 @@
           secenekler: []
         },
 
-        // 4. günde B (Doğrudan mekanizmayı çalıştırmak) seçildiyse
         "B": {
           gunEtiketi: "5. Bölüm • Büyük Final",
           saat: "00:00",
@@ -490,7 +507,6 @@
         }
       }
     };
-    
 
     const params = new URLSearchParams(window.location.search);
     const bolum = parseInt(params.get('bolum')) || 1;
@@ -582,17 +598,18 @@
         `;
       }
 
-      const resimler = sahne.gorseller || [];
-      const ustResim = resimler[0] ? `<img src="${resimler[0]}" alt="${sahne.baslik}" class="story-image">` : "";
-      const ortaResim = resimler[1] ? `<img src="${resimler[1]}" alt="${sahne.baslik}" class="story-image">` : "";
-      const ortaNokta = Math.ceil(sahne.metin.length / 2);
-
-      const metinHTML = sahne.metin.map((p, index) => {
-        let parca = `<p>${p}</p>`;
-        if (ortaResim && index === ortaNokta - 1) {
-          parca += ortaResim;
+      const metinHTML = sahne.metin.map(og => {
+        if (typeof og === "string") {
+          return `<p>${og}</p>`;
+        } else if (og && og.resim) {
+          return `
+            <figure class="story-figure">
+              <img src="${og.resim}" alt="${og.altyazi || sahne.baslik}">
+              ${og.altyazi ? `<figcaption class="story-caption">${og.altyazi}</figcaption>` : ""}
+            </figure>
+          `;
         }
-        return parca;
+        return "";
       }).join('');
 
       container.innerHTML = `
@@ -601,7 +618,6 @@
           <span class="clock-badge">🕒 ${sahne.saat}</span>
         </div>
         <h1>${sahne.baslik}</h1>
-        ${ustResim}
         <div class="story-text">
           ${metinHTML}
         </div>
