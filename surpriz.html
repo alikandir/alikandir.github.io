@@ -49,11 +49,32 @@
                 opacity: 0.65;
             }
         }
+        /* Sol Üst Arka Plan Titanic Karakteri */
+        .titanic-bg {
+            position: fixed;
+            left: 15px;
+            top: 15px;
+            width: 240px;
+            max-width: 26vw;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.92;
+            filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.5));
+        }
+
+        @media (max-width: 600px) {
+            .titanic-bg {
+                width: 115px;
+                left: 5px;
+                top: 10px;
+                opacity: 0.65;
+            }
+        }
         /* Yılbaşı Kedisi Karakteri */
         .cat-bg {
             position: fixed;
             right: 50px;
-            bottom: 550px;
+            bottom: 500px;
             width: 170px;
             max-width: 22vw;
             z-index: 1;
@@ -66,7 +87,7 @@
             .cat-bg {
                 width: 150px;
                 right: 5px;
-                bottom: 610px;
+                bottom: 550px;
                 opacity: 0.85;
             }
         }
@@ -591,6 +612,7 @@
     <img src="./noel_baba.png" alt="Noel Baba" class="santa-bg">
     <img src="./elf.png" alt="Yılbaşı Elfi" class="elf-bg">
     <img src="./kedi.png" alt="Yılbaşı Kedisi" class="cat-bg">
+    <img src="./titanic/titanic.png" alt="Titanic" class="titanic-bg">
 
     <div class="container">
         <header>
