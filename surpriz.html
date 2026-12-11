@@ -662,6 +662,10 @@
 <button id="reset-btn" title="Paketleri Tekrar Kapat" onclick="
     if (confirm('Açılan tüm hediye paketlerini tekrar kapatıp açılış animasyonunu sıfırlamak ister misin? 🎁')) {
         localStorage.removeItem('openedAdventDays');
+        localStorage.removeItem('dongu_secim_1');
+        localStorage.removeItem('dongu_secim_2');
+        localStorage.removeItem('dongu_secim_3');
+        localStorage.removeItem('dongu_secim_4');
         location.reload();
     }
 " style="
@@ -703,11 +707,36 @@
                 linkUrl: "titanic.html",
                 linkText: "Hikayemizi İzle ✨"
             },
-            12: { title: "12 Aralık Sürprizi 🎁", text: "Buraya 12 Aralık hediyeni yazabilirsin." },
-            13: { title: "13 Aralık Sürprizi 🎁", text: "Buraya 13 Aralık hediyeni yazabilirsin." },
-            14: { title: "14 Aralık Sürprizi 🎁", text: "Buraya 14 Aralık hediyeni yazabilirsin." },
-            15: { title: "15 Aralık Sürprizi 🎁", text: "Buraya 15 Aralık hediyeni yazabilirsin." },
-            16: { title: "16 Aralık Sürprizi 🎁", text: "Buraya 16 Aralık hediyeni yazabilirsin." },
+            12: {
+                title: "Zaman Döngüsü • 1. Bölüm ⏳",
+                text: "31 Aralık gecesi saat 23:59'da garip bir şey oldu... Bakalım neler dönüyor?",
+                linkUrl: "dongu.html?bolum=1",
+                linkText: "Hikayeye Başla →"
+            },
+            13: {
+                title: "Zaman Döngüsü • 2. Bölüm ⏳",
+                text: "Dün gece verdiğin kararın ardından yeni döngü başlıyor...",
+                linkUrl: "dongu.html?bolum=2",
+                linkText: "Devamını Oku →"
+            },
+            14: {
+                title: "Zaman Döngüsü • 3. Bölüm ⏳",
+                text: "Saatler daralıyor, yeni ipuçları ortaya çıkıyor...",
+                linkUrl: "dongu.html?bolum=3",
+                linkText: "Devamını Oku →"
+            },
+            15: {
+                title: "Zaman Döngüsü • 4. Bölüm ⏳",
+                text: "Döngünün sırrı çözülmek üzere ama işler karışıyor...",
+                linkUrl: "dongu.html?bolum=4",
+                linkText: "Devamını Oku →"
+            },
+            16: {
+                title: "Zaman Döngüsü • Final 🎆",
+                text: "Saat 23:59'u geçebilecek misiniz? Büyük final zamanı!",
+                linkUrl: "dongu.html?bolum=5",
+                linkText: "Finali Oku →"
+            },
             17: { title: "17 Aralık Sürprizi 🎁", text: "Buraya 17 Aralık hediyeni yazabilirsin." },
             18: { title: "18 Aralık Sürprizi 🎁", text: "Buraya 18 Aralık hediyeni yazabilirsin." },
             19: { title: "19 Aralık Sürprizi 🎁", text: "Buraya 19 Aralık hediyeni yazabilirsin." },

@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>23:59'da Duran Şehir ⏳</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #08121e;
+      color: #f1f5f9;
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 70px 20px 40px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .story-image {
+      width: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin: 18px 0;
+      border: 1px solid rgba(252, 191, 73, 0.35);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      display: block;
+    }
+    .back-btn {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      background: rgba(15, 30, 48, 0.9);
+      color: #fcbf49;
+      border: 1px solid rgba(252, 191, 73, 0.4);
+      border-radius: 25px;
+      padding: 8px 16px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-decoration: none;
+      z-index: 10;
+      backdrop-filter: blur(6px);
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      border-color: #fcbf49;
+      transform: translateY(-2px);
+    }
+
+    .story-card {
+      position: relative;
+      z-index: 2;
+      background: rgba(15, 28, 46, 0.88);
+      border: 1px solid rgba(252, 191, 73, 0.3);
+      border-radius: 20px;
+      max-width: 680px;
+      width: 100%;
+      padding: 32px 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+      animation: fadeIn 0.5s ease;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .day-badge {
+      background: rgba(252, 191, 73, 0.15);
+      color: #fcbf49;
+      border: 1px solid rgba(252, 191, 73, 0.4);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .clock-badge {
+      font-family: 'Montserrat', sans-serif;
+      background: #1e293b;
+      color: #ff6b6b;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    h1 {
+      font-family: 'Montserrat', sans-serif;
+      color: #fcbf49;
+      font-size: 1.55rem;
+      margin-bottom: 18px;
+      line-height: 1.3;
+    }
+
+    .story-text {
+      color: #e2e8f0;
+      font-size: 0.98rem;
+      line-height: 1.75;
+      margin-bottom: 28px;
+    }
+
+    .story-text p {
+      margin-bottom: 14px;
+    }
+
+    .choices-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.95rem;
+      color: #fcbf49;
+      margin-bottom: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 18px;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      background: rgba(30, 48, 74, 0.85);
+      border: 1.5px solid rgba(252, 191, 73, 0.35);
+      border-radius: 14px;
+      padding: 16px 18px;
+      text-align: left;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .choice-btn:hover {
+      background: rgba(252, 191, 73, 0.15);
+      border-color: #fcbf49;
+      transform: translateY(-2px);
+    }
+
+    .choice-btn.selected {
+      background: rgba(252, 191, 73, 0.2);
+      border-color: #fcbf49;
+      box-shadow: 0 0 20px rgba(252, 191, 73, 0.2);
+    }
+
+    .choice-btn.dimmed {
+      opacity: 0.45;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .choice-label {
+      display: block;
+      font-weight: 600;
+      color: #fcbf49;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .choice-desc {
+      display: block;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .saved-notice {
+      margin-top: 18px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      text-align: center;
+      display: none;
+    }
+
+    .saved-notice.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .lock-box {
+      text-align: center;
+      padding: 30px 10px;
+    }
+
+    .lock-box h2 {
+      color: #fcbf49;
+      font-family: 'Montserrat', sans-serif;
+      margin-bottom: 10px;
+    }
+
+    .lock-box p {
+      color: #cbd5e1;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+  <a href="surpriz.html" class="back-btn">← Takvime Dön</a>
+
+  <div class="story-card" id="storyContainer"></div>
+
+  <script>
+    const BOLUM_GUNLERI = {
+      1: 12,
+      2: 13,
+      3: 14,
+      4: 15,
+      5: 16
+    };
+
+    const ORTAK_3_METIN = [
+      "Yeni turun başlangıcıyla kendinizi yeniden saat 23:00’te bulduğunuzda, artık elinizde takip edeceğiniz somut bir iz var. Vakit kaybetmeden montlarınızı alıp sokağa çıkıyor ve kalabalığın ezberlenmiş adımlarının arasından sıyrılarak saatçi dükkanının yanındaki eski kapalı pasaja giriyorsunuz.",
+      "Pasajın loş koridorunda ilerlerken, dükkanın arka demir kapısının önünde elindeki küçük fenerle kilidi yoklayan koyu gri paltolu adamla karşılaşıyorsunuz. Ayak seslerinizi duyup irkilerek dönüyor; feneri yüzünüze tutsa da sizin doğrudan arka kapıya yöneldiğinizi görünce bir an duraksayıp feneri indiriyor.",
+      "\"Demek siz de bu saatin dışındasınız,\" diyor alçak sesle, şaşkınlıkla nefesini vererek. \"Günlerdir bu mahallede benden başka aklı başında kimse kalmadığını sanıyordum.\"",
+      "Kısa bir tanışmanın ardından elinizdeki bilgileri birleştiriyorsunuz. Paltolu yabancı, dükkanın içindeki yaşlı ustanın ana saati 23:59'da kilitlediğini doğruluyor: \"Zamanı yeniden ileri sarmak için ön tezgâhtaki pirinç kurma anahtarını alıp arka odadaki büyük saate takmamız gerek. Ben tek başıma günlerdir uğraşıyorum ama yetmiyor; çünkü ön taraftan usta fark etmeden anahtarı biri alırken, aynı anda diğerinin arka odadaki mekanizmayı hazır tutması gerekiyor.\"",
+      "Tam o sırada pasajın tavanındaki eski floresan lamba cızırdamaya başlıyor. Duvardaki saat 23:35’i gösteriyor — ama normalde 23:59’da gerçekleşen o hafif titreme şimdiden duvarları sarmaya başladı. Döngü her sıfırlanmada biraz daha yıpranıyor ve bu turun süresi kısalıyor."
+    ];
+
+    const ORTAK_3_SECENEKLER = [
+      {
+        kod: "A",
+        baslik: "Ön Dükkana Sızıp Pirinç Anahtarı Alın",
+        aciklama: "Paltolu yabancı arka odadaki mekanizmayı hazırlarken, siz dükkanın ön tarafına geçip yaşlı ustayı oyalayın ve tezgâhtaki pirinç kurma anahtarını alın."
+      },
+      {
+        kod: "B",
+        baslik: "Arka Odadaki Ana Saatin Başına Geçin",
+        aciklama: "Paltolu yabancı ön taraftan ustayı oyalayıp anahtarı almaya çalışırken, siz arka pasajdan girip devasa mekanik saatin kilidini çözmeye odaklanın."
+      }
+    ];
+
+    const HIKAYE = {
+      1: {
+        default: {
+          gunEtiketi: "1. Bölüm • İlk Döngü",
+          saat: "23:12",
+          baslik: "23:59’da Duran Şehir",
+          metin: [
+            "31 Aralık gecesi, saat 23:00.",
+            "Dışarıda yılın son karı sokağın üzerine sessizce inerken, içeride salon lambasının loş ışığı ve duvar saatinin düzenli tik-takları odayı dolduruyor. Ali ve Ayça yılbaşına girmeye bir saat kala masanın başında oturuyorlar. Önlerinde henüz yeni demlenmiş iki sıcak içecek var; televizyonda ise yılbaşı özel programının neşeli uğultusu arka planda akıyor.",
+            "Saat 23:58 olduğunda geri sayım heyecanı başlıyor. 23:59’a girildiğinde sokaktan tek tük ilk havai fişek sesleri yükselmeye başlıyor. Ali ve Ayça tam birbirlerine dönüp gülümserken, saat 23:59:59’da oda bir anlığına garip bir sessizliğe gömülüyor.",
+            "Televizyondaki görüntü titreyip kararıyor, salon lambası hafifçe sönüp yanıyor ve ikisinin de kulaklarında derinden gelen metalik bir uğultu yankılanıyor. Gözlerini kırptıklarında televizyon ekranındaki dijital saat yeniden 23:00’ü gösteriyor. Masadaki sıcak içecekler yeniden dumanı tüter halde, az önce yarısına geldikleri atıştırmalık tabağı ise hiç dokunulmamış gibi duruyor.",
+            "İlk başta bunu garip bir yayın hatası ya da anlık bir dalgınlık sanıyorlar. Ta ki saat tam 23:04’te alt kattaki dairenin kapısı birebir aynı sertlikte çarpana ve 23:09’da caddeden geçen ambulansın sireni az önceki noktada aynı şekilde kesilene kadar.",
+            "Zaman, 23:00 ile 23:59 arasına sıkışıp kalmıştır. Telefonların saati bile 23:12’de sabitlenmiş gibi akıyor ve az önce attıkları hiçbir mesaj geçmişte görünmüyor. Bu turun bitmesine yaklaşık 45 dakika var."
+          ],
+          soru: "İlk döngüde ne yapıyorsunuz?",
+          secenekler: [
+            {
+              kod: "A",
+              baslik: "Montları Alıp Sokağa Çıkın",
+              aciklama: "Bu tuhaflığın sadece sizin apartmana mı yoksa tüm mahalleye mi yayıldığını görmek için dışarı çıkıp caddede neler döndüğüne bakın."
+            },
+            {
+              kod: "B",
+              baslik: "Evde Kalıp Döngünün Kurallarını Test Edin",
+              aciklama: "Dışarı çıkmak yerine evde kalıp eşyaların, telefonların ve pencereden görünen sokağın tam olarak nasıl tekrar ettiğini saniye saniye inceleyin."
+            }
+          ]
+        }
+      },
+
+      2: {
+        "A": {
+          gunEtiketi: "2. Bölüm • Sokağın İzi",
+          saat: "23:18",
+          baslik: "Kalabalıktaki Tek Yabancı",
+          // gorseller: ["./2a_paltolu.jpeg"], // 1 veya 2 dosya adı yazabilirsin
+          metin: [
+            "Dün gece montlarınızı kapıp sokağa fırladığınızda, mahallenin geri kalanı hiçbir şeyden habersiz yılbaşı heyecanını yaşıyordu. Caddeden geçen arabalar, köşedeki büfenin önündeki kalabalık, hatta kaldırımın kenarında patilerini yalayan tekir kedi bile sıradan bir gecenin parçası gibiydi. Ama tam 23:59'da sokak lambaları cızırdadı, hava ağırlaştı ve gözlerinizi açtığınızda kendinizi yeniden salonunuzda, saat 23:00'te buldunuz.",
+            "Bu kez hiç vakit kaybetmeden yeniden sokağa iniyorsunuz — ve asıl ürpertici gerçeği o an görüyorsunuz.",
+            "Dün gece büfenin önünde gülüşen gençler aynı cümlelerle yeniden gülüyor, caddeden geçen o lacivert araba aynı saniyede kornaya basıyor ve kaldırımdaki tekir kedi birebir aynı hareketle patisini yalıyor. Tüm mahalle görünmez bir plağa takılmış gibi aynı bir saati ezbere tekrar ediyor.",
+            "İkiniz kalabalığın ortasında şaşkınlıkla etrafa bakınırken, gözünüze dün geceki yürüyüşünüzden hatırladığınız bir ayrıntı takılıyor. Dün gece saat 23:15 civarında karşı kaldırımda hızlı adımlarla yürüyen, koyu gri paltolu bir adam görmüştünüz.",
+            "Şimdi aynı saate yaklaşırken sokağın köşesine baktığınızda ikiniz de irkiliyorsunuz. O paltolu adam bu kez karşı kaldırımda yürümüyor. Sokağın sonundaki kepengi yarıya kadar inik eski saatçi dükkanının önünde durmuş, etrafı kolaçan ediyor. Sanki o da tıpkı sizin gibi mahallede farklı olan bir şeyleri arıyor.",
+            "Derken adam başını kaldırıp kalabalığın arasında doğrudan sokağın ortasında donup kalmış size bakıyor. Göz göze geldiğiniz an adamın yüzünde kısa bir şaşkınlık beliriyor; elindeki küçük deftere aceleyle bir şeyler karalıyor, ardından katlanmış beyaz bir kâğıdı dükkanın aralık kapısının altından içeri kaydırıp ara sokağa doğru hızlı adımlarla uzaklaşmaya başlıyor. Kâğıdın ucu dışarıdan hâlâ görünüyor. Saat 23:18'i gösteriyor."
+          ],
+          soru: "Paltolu yabancının kaçtığını ve kapının altına not bıraktığını gördünüz. Ne yapıyorsunuz?",
+          secenekler: [
+            {
+              kod: "A",
+              baslik: "Paltolu Yabancının Peşine Düşün",
+              aciklama: "Kâğıdı boş verip adam ara sokakta gözden kaybolmadan peşinden gidin; onun da döngünün farkında olup olmadığını ve neden kaçtığını yüz yüze öğrenin."
+            },
+            {
+              kod: "B",
+              baslik: "Kapının Altındaki Kâğıdı Alın",
+              aciklama: "Adamla doğrudan yüzleşmek yerine onun az önce dükkanın kapısından içeri ittiği katlanmış kâğıdı alın; kime ne bıraktığını ve bu dükkanın olayla ne ilgisi olduğunu çözün."
+            }
+          ]
+        },
+
+        "B": {
+          gunEtiketi: "2. Bölüm • Penceredeki Gözlem",
+          saat: "23:18",
+          baslik: "Kırılan Rutin",
+          metin: [
+            "Dün gece evden çıkmayıp her şeyi saniyesi saniyesine test etmiştiniz: Telefonların bataryası bile sıfırlanıyor, masaya bıraktığınız notlar siliniyor ve pencereden görünen sokak sanki görünmez bir kamera kaydı gibi aynı sahneleri oynatıyordu. Tam saat 23:59’da salon ışığı titredi, kulaklarınızda o metalik uğultu yankılandı ve gözlerinizi açtığınızda kendinizi yeniden masanın başında, saat 23:00’te buldunuz.",
+            "Bu turda artık neyle karşı karşıya olduğunuzu biliyorsunuz. Saat 23:04’te alt katın kapısı aynı sertlikte çarpıyor, 23:09’da ambulans sireni aynı noktada kesiliyor. Ancak bu kez dışarıdaki sokak düzenini bir adım öteden izlemeye karar verip pencereyi açıyorsunuz.",
+            "Soğuk gece havası içeri dolarken, tam o sırada apartman merdivenlerinden dün geceki zaman çizelgenizde hiç olmayan yavaş ayak sesleri yükseliyor.",
+            "Kapıyı aralayıp baktığınızda, normalde bu saatte asla dışarı çıkmayan üst katın yaşlı komşusunun merdivenden indiğini görüyorsunuz. Üzerinde eski bir hırka, elinde ise pirinç bir anahtarlık var. Sizin kapının önünden geçerken adımlarını yavaşlatıyor; yüzünüze bile bakmadan, sanki yıllardır ezberinde tuttuğu bir mesajı nihayet birine devrediyormuş gibi alçak sesle fısıldıyor: 'Saatçi dükkanı kapanmadan önce anahtarı almazsanız, bu gece hiç bitmeyecek.'",
+            "Komşu merdivenlerden inip apartman kapısından sokağa çıkarken, sokağın köşesindeki eski saatçi dükkanının vitrin ışığının hâlâ yandığını fark ediyorsunuz. Saat 23:18’i gösteriyor."
+          ],
+          soru: "Yaşlı komşunun bu tuhaf uyarısından sonra ne yapıyorsunuz?",
+          secenekler: [
+            {
+              kod: "A",
+              baslik: "Yaşlı Komşunun Peşinden Gidin",
+              aciklama: "Hemen merdivenlerden inip yaşlı komşuyu apartman çıkışında durdurun; bu cümleyi size neden söylediğini ve saatçi dükkanıyla ne ilgisi olduğunu yüz yüze sorun."
+            },
+            {
+              kod: "B",
+              baslik: "Doğrudan Saatçi Dükkanına Gidin",
+              aciklama: "Komşuyla vakit kaybetmek yerine sokağın köşesindeki eski saatçi dükkanına gidin; kapanmadan önce vitrinde ve içeride neler döndüğüne bakın."
+            }
+          ]
+        }
+      },
+
+      3: {
+        "AA": {
+          gunEtiketi: "3. Bölüm • Kesişen İzler",
+          saat: "23:35",
+          baslik: "Kapalı Pasajın Ardında",
+          metin: [
+            "Dün gece ara sokakta önünü kestiğiniz koyu gri paltolu yabancı, sizin de döngünün farkında olduğunuzu anlayınca gardını indirmişti. Kendisi de dört turdur bu saate hapsolmuş bir araştırmacıydı; elindeki deftere mahalledeki tekrarları not almış ve sorunun kaynağının eski saatçi dükkanı olduğunu çözüp sizi yan sokaktaki pasaja yönlendirmişti.",
+            ...ORTAK_3_METIN
+          ],
+          soru: "Paltolu yabancıyla işbirliği yapmaya karar verdiniz. Hangi görevi üstleniyorsunuz?",
+          secenekler: ORTAK_3_SECENEKLER
+        },
+
+        "AB": {
+          gunEtiketi: "3. Bölüm • Kesişen İzler",
+          saat: "23:35",
+          baslik: "Kapalı Pasajın Ardında",
+          metin: [
+            "Dün gece paltolu yabancının saatçi dükkanının kapısından içeri kaydırdığı o katlanmış kâğıdı aldığınızda, üzerinde çizilmiş küçük bir kroki ve tek bir cümle bulmuştunuz: 'Ön kepenk 23:00’ten sonra içeriden kilitli. Tek giriş yan sokaktaki eski pasajın arka kapısı.' Notu bırakan kişinin de oraya geleceğini tahmin ediyordunuz.",
+            ...ORTAK_3_METIN
+          ],
+          soru: "Paltolu yabancıyla işbirliği yapmaya karar verdiniz. Hangi görevi üstleniyorsunuz?",
+          secenekler: ORTAK_3_SECENEKLER
+        },
+
+        "BA": {
+          gunEtiketi: "3. Bölüm • Kesişen İzler",
+          saat: "23:35",
+          baslik: "Kapalı Pasajın Ardında",
+          metin: [
+            "Dün gece apartman çıkışında durdurduğunuz yaşlı komşu, bir anlığına gözlerindeki donuk ifadeden sıyrılıp yıllar öncesinden konuşur gibi fısıldamıştı: 'Usta, kaybettiği bir yılbaşı gecesini geri getirmek için arka odadaki büyük saati 23:59’da durdurdu. Ön kapı kilitlidir; tek yol eski pasajın arka geçidi...'",
+            ...ORTAK_3_METIN
+          ],
+          soru: "Paltolu yabancıyla işbirliği yapmaya karar verdiniz. Hangi görevi üstleniyorsunuz?",
+          secenekler: ORTAK_3_SECENEKLER
+        },
+
+        "BB": {
+          gunEtiketi: "3. Bölüm • Kesişen İzler",
+          saat: "23:35",
+          baslik: "Kapalı Pasajın Ardında",
+          metin: [
+            "Dün gece sokağın köşesindeki saatçi dükkanının vitrinine yaklaştığınızda, içerideki yaşlı ustanın tezgâhın başında kıpırdamadan durduğunu ve vitrindeki tüm saatlerin 23:59’da takılı kaldığını görmüştünüz. Ön kepenk sıkıca kilitliydi ama dükkanın yan duvarından eski pasaja açılan dar bir servis kapısı vardı.",
+            ...ORTAK_3_METIN
+          ],
+          soru: "Paltolu yabancıyla işbirliği yapmaya karar verdiniz. Hangi görevi üstleniyorsunuz?",
+          secenekler: ORTAK_3_SECENEKLER
+        }
+      },
+      4: {
+        // 3. günde A (Ön dükkana sızıp pirinç anahtarı almak) seçildiyse
+        "A": {
+          gunEtiketi: "4. Bölüm • Kırılma Noktası",
+          saat: "23:48",
+          baslik: "Tezgâhtaki Hatıra",
+          metin: [
+            "Paltolu yabancı arka odaya geçerken, siz derin bir nefes alıp dükkanın ön tarafına doğru sessizce süzülüyorsunuz. Loş vitrin ışıklarının altında yaşlı ustanın tezgâhın başında oturduğunu görüyorsunuz. Ancak beklediğiniz gibi öfkeli ya da tehlikeli biri değil; aksine omuzları çökmüş, elindeki büyüteçle eski bir cep saatine dalıp gitmiş yaşlı bir adam var karşınızda.",
+            "Tezgâhın üzerindeki pirinç kurma anahtarına uzandığınız an, anahtarın hemen yanında duran çerçeveli siyah-beyaz bir fotoğraf dikkatinizi çekiyor. Fotoğrafta, çok daha genç olan usta ile güler yüzlü bir kadın, karlı bir yılbaşı gecesi bu dükkanın önünde yan yana duruyorlar. Fotoğrafın alt köşesine ince bir yazıyla '31 Aralık, 23:59' notu düşülmüş.",
+            "Gerçeği o saniye anlıyorsunuz: Usta kötü niyetli biri değildi; yıllar önce kaybettiği eşiyle geçirdiği son yılbaşı gecesinin hatırasını yitirmemek için arka odadaki ana regülatör saatini 23:59’da mekanik bir pimle kilitlemişti. Ama bu kişisel vedasının tüm mahalleyi aynı bir saate hapsedeceğini hesaba katmamıştı.",
+            "Tam pirinç anahtarı kavradığınız sırada tahta döşeme hafifçe gıcırdıyor. Usta başını kaldırıp sizinle göz göze geliyor. Yüzünde korkudan çok derin bir şaşkınlık ve suçluluk beliriyor. Ancak tam bir şey söyleyecekken dükkandaki tüm saatler aynı anda tiz bir sesle çınlamaya başlıyor. Saat henüz 23:48 olmasına rağmen duvarlar şiddetle titriyor; döngü artık bu yükü taşıyamıyor ve zaman beklenenden çok daha erken sıfırlanmak üzere."
+          ],
+          soru: "Elinizde pirinç anahtar var ve ustanın sırrını öğrendiniz. Döngü tamamen çökmeden önceki son hamleniz ne olacak?",
+          secenekler: [
+            {
+              kod: "A",
+              baslik: "Ustayla Yüzleşip Onu İkna Edin",
+              aciklama: "Anahtarı zorla kullanmak yerine yaşlı ustaya dışarıdaki insanların da kendi yeni yıllarına kavuşması gerektiğini anlatın; saati kendi rızasıyla serbest bırakmasını sağlayın."
+            },
+            {
+              kod: "B",
+              baslik: "Vakit Kaybetmeden Arka Odaya Koşun",
+              aciklama: "Ustayla tartışarak son saniyeleri riske atmayın; paltolu yabancının beklediği arka odaya dalıp pirinç anahtarla mekanizmayı doğrudan çalıştırın."
+            }
+          ]
+        },
+
+        // 3. günde B (Arka odadaki ana saatin başına geçmek) seçildiyse
+        "B": {
+          gunEtiketi: "4. Bölüm • Kırılma Noktası",
+          saat: "23:48",
+          baslik: "Çarkların Arasındaki Sır",
+          metin: [
+            "Paltolu yabancı ön dükkana doğru ilerlerken, siz pasajın servis kapısından içeri girip dükkanın kalbi sayılan arka odaya geçiyorsunuz. Odanın tam ortasında, tavana kadar uzanan devasa maun kasalı bir regülatör saati duruyor. Ağır pirinç sarkacı tam ortada asılı kalmış; çarkların arasına ise özel yapım çelik bir kilitleme pimi sıkıştırılmış.",
+            "Pimin hemen altındaki çalışma masasında ustanın açık duran deri kaplı defterini fark ediyorsunuz. Son sayfada titrek bir el yazısıyla şunlar yazılı: 'Onunla geçirdiğim son yılbaşı gecesi 23:59’da bitti. Eğer yelkovan bir adım daha ilerlerse, o gece tamamen geçmişte kalacak. Saati burada durduruyorum.'",
+            "Gerçeği o an çözüyorsunuz: Yaşlı usta mahalleye zarar vermek için değil, yıllar önce kaybettiği eşiyle geçirdiği son yılbaşı anısını korumak için zamanı dondurmuştu; ancak kurduğu bu mekanik kilit tüm şehri aynı bir saate hapsetmişti.",
+            "Tam o sırada arka odanın kapısı hızla açılıyor ve paltolu yabancı elinde parlayan pirinç kurma anahtarıyla içeri dalıyor: 'Anahtarı aldım ama usta fark etti!' dediği an, devasa saatin cam kadranı ince bir çatlakla ortadan ikiye ayrılıyor. Saat henüz 23:48 olmasına rağmen oda şiddetle sarsılmaya başlıyor; döngü artık çökme noktasına geldi."
+          ],
+          soru: "Pirinç anahtar elinizde ve ustanın sırrını biliyorsunuz. Döngü tamamen çökmeden önceki son hamleniz ne olacak?",
+          secenekler: [
+            {
+              kod: "A",
+              baslik: "Ustayla Yüzleşip Onu İkna Edin",
+              aciklama: "Mekanizmayı zorlamak yerine içeri giren yaşlı ustaya gerçeği anlatın; anıları yaşatmanın yolunun zamanı dondurmak olmadığını gösterip saati kendi rızasıyla açmasını sağlayın."
+            },
+            {
+              kod: "B",
+              baslik: "Vakit Kaybetmeden Mekanizmayı Çalıştırın",
+              aciklama: "Ustayla konuşarak son saniyeleri riske atmayın; paltolu yabancıyla birlikte kilitleme pimini söküp pirinç anahtarla saati doğrudan 00:00’a kurun."
+            }
+          ]
+        }
+      },
+      5: {
+        // 4. günde A (Ustayla yüzleşip ikna etmek) seçildiyse
+        "A": {
+          gunEtiketi: "5. Bölüm • Büyük Final",
+          saat: "00:00",
+          baslik: "Yeni Yılın İlk Saniyesi",
+          metin: [
+            "Dükkanın içindeki sarsıntı artarken geri çekilmek yerine yaşlı ustanın karşısında duruyorsunuz. Paltolu yabancı kapıda tetikte beklerken, siz tezgâhtaki siyah-beyaz fotoğrafı işaret edip sakin bir sesle konuşmaya başlıyorsunuz: 'Onu kaybetmekten korktuğunuz için zamanı burada tuttuğunuzu biliyoruz. Ama 23:59’da kalarak o geceyi yaşatmıyorsunuz; sadece dışarıdaki herkesin yeni bir yıla başlamasını engelliyorsunuz.'",
+            "Yaşlı usta bir an duraksıyor, titreyen elleriyle tezgâhtaki eski fotoğrafa dokunuyor. Gözlerindeki o inatçı perde yavaşça aralanırken derin bir iç çekiyor: 'Haklısınız... Onun en sevdiği şey yeni yılların gelişini izlemekti. Zamanı durdurarak aslında en çok onun sevdiği şeyi çalmışım.'",
+            "Usta, elinizdeki pirinç kurma anahtarını nazikçe alıp arka odaya geçiyor. Tam saat 23:59:58’de devasa saatin yanındaki çelik kilitleme pimini kendi eliyle çekiyor ve pirinç anahtarı yuvasına yerleştirip çeviriyor.",
+            "Ağır bir mekanik tıkırtının ardından odadaki titreme bıçak gibi kesiliyor. Duvardaki tüm saatlerin yelkovanları aynı anda 12’nin üzerine oturuyor: 00:00.",
+            "Paltolu yabancı derin bir nefes alıp başıyla size teşekkür ederek kapıdan sokağa karışıyor. Siz de el ele dükkandan çıkıp karla kaplı caddeye adım atıyorsunuz. Gökyüzünde yeni yılın ilk havai fişekleri patlarken, mahalledeki kalabalık nihayet 23:59’un ötesine geçip birbirine sarılıyor. Bu uzun gece bitti — ve yeni yıl, sizinle birlikte gerçekten başladı. Mutlu yıllar! 🎆❤️"
+          ],
+          soru: "",
+          secenekler: []
+        },
+
+        // 4. günde B (Doğrudan mekanizmayı çalıştırmak) seçildiyse
+        "B": {
+          gunEtiketi: "5. Bölüm • Büyük Final",
+          saat: "00:00",
+          baslik: "Son Saniye Hamlesi",
+          metin: [
+            "Döngünün çökmesine saniyeler kala tartışacak vakit olmadığını biliyorsunuz. Paltolu yabancı kapıyı tutup yaşlı ustanın mekanizmaya müdahale etmesini engellerken, siz doğrudan arka odadaki devasa regülatör saatinin başına atılıyorsunuz.",
+            "Çarkların arasına sıkıştırılmış çelik kilitleme pimini var gücünüzle çekip yerinden çıkarıyorsunuz. Tam 23:59:59’da hava bir kez daha ağırlaşıp ışıklar sönecek gibi olurken, pirinç kurma anahtarını yuvasına oturtup son bir hamleyle çeviriyorsunuz.",
+            "Gök gürültüsünü andıran tok bir dişli sesi odada yankılanıyor, asılı duran dev pirinç sarkaç yeniden iki yana sallanmaya başlıyor. Aynı anda dükkandaki onlarca saatin zil sesleri birbirine karışarak 00:00’ı vuruyor.",
+            "Yaşlı usta kapının eşiğinde dizlerinin üzerine çöküp uzun bir uykudan uyanmış gibi derin bir nefes alıyor; tezgâhtaki eski fotoğrafa bakıp hafifçe gülümsüyor. Paltolu yabancı omzunuza dokunup sessizce sokağa çıkarken, siz de kendinizi dışarı atıyorsunuz.",
+            "Gökyüzünde yeni yılın ilk havai fişekleri patlıyor, donup kalmış mahalle yeniden nefes almaya başlıyor. Zamanın kilidini birlikte kırdınız ve yeni yıla yan yana adım attınız. Mutlu yıllar! 🎆❤️"
+          ],
+          soru: "",
+          secenekler: []
+        }
+      }
+    };
+    
+
+    const params = new URLSearchParams(window.location.search);
+    const bolum = parseInt(params.get('bolum')) || 1;
+    const container = document.getElementById('storyContainer');
+
+    const acilanGunler = JSON.parse(localStorage.getItem('openedAdventDays')) || [];
+    const gerekliGun = BOLUM_GUNLERI[bolum];
+
+    function renderLocked(baslik, mesaj, geriLink, geriYazi) {
+      container.innerHTML = `
+        <div class="lock-box">
+          <h2>${baslik}</h2>
+          <p>${mesaj}</p>
+          <a href="${geriLink}" class="back-btn" style="position: static; display: inline-block;">${geriYazi}</a>
+        </div>
+      `;
+    }
+
+    function initPage() {
+      if (gerekliGun && !acilanGunler.includes(gerekliGun)) {
+        renderLocked(
+          "Henüz Zamanı Gelmedi ⏳",
+          `Bu bölüm ${gerekliGun} Aralık günü takvimdeki kutusunu açtığında erişime açılacak!`,
+          "surpriz.html",
+          "← Takvime Dön"
+        );
+        return;
+      }
+
+      let sahneAnahtari = "default";
+      if (bolum === 2) {
+        const secim1 = localStorage.getItem('dongu_secim_1');
+        if (!secim1) {
+          renderLocked("Önceki Karar Eksik 🔒", "Bu bölüme geçmeden önce 1. bölümdeki kararını vermelisin.", "dongu.html?bolum=1", "1. Bölüme Git →");
+          return;
+        }
+        sahneAnahtari = secim1;
+      } else if (bolum === 3) {
+        const secim1 = localStorage.getItem('dongu_secim_1');
+        const secim2 = localStorage.getItem('dongu_secim_2');
+        if (!secim1 || !secim2) {
+          renderLocked("Önceki Karar Eksik 🔒", "Bu bölüme geçmeden önce önceki bölümlerdeki kararlarını vermelisin.", "dongu.html?bolum=2", "2. Bölüme Git →");
+          return;
+        }
+        sahneAnahtari = secim1 + secim2;
+      } else if (bolum > 3) {
+        const oncekiSecim = localStorage.getItem(`dongu_secim_${bolum - 1}`);
+        if (!oncekiSecim) {
+          renderLocked("Önceki Karar Eksik 🔒", `Bu bölüme geçmeden önce ${bolum - 1}. bölümdeki kararını vermelisin.`, `dongu.html?bolum=${bolum - 1}`, `${bolum - 1}. Bölüme Git →`);
+          return;
+        }
+        sahneAnahtari = oncekiSecim;
+      }
+
+      const bolumVerisi = HIKAYE[bolum];
+      if (!bolumVerisi || !bolumVerisi[sahneAnahtari]) {
+        renderLocked(
+          "Yeni Bölüm Yazılıyor ✍️",
+          "Bu bölümün devamı çok yakında burada olacak!",
+          "surpriz.html",
+          "← Takvime Dön"
+        );
+        return;
+      }
+
+      const sahne = bolumVerisi[sahneAnahtari];
+      const mevcutSecim = localStorage.getItem(`dongu_secim_${bolum}`);
+
+      let secenekHTML = "";
+      if (sahne.secenekler && sahne.secenekler.length > 0) {
+        secenekHTML = `
+          <div class="choices-title">${sahne.soru}</div>
+          <div class="choices-list" id="choicesList">
+            ${sahne.secenekler.map(s => {
+              const seciliMi = mevcutSecim === s.kod;
+              const pasifMi = mevcutSecim && !seciliMi;
+              return `
+                <button class="choice-btn ${seciliMi ? 'selected' : ''} ${pasifMi ? 'dimmed' : ''}"
+                        onclick="secimYap('${s.kod}')">
+                  <span class="choice-label">${s.kod}) ${s.baslik}</span>
+                  <span class="choice-desc">${s.aciklama}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="saved-notice ${mevcutSecim ? 'active' : ''}" id="savedNotice">
+            ✅ Kararın kaydedildi! Yarın takvimden sıradaki kutuyu açtığında hikaye seçimine göre devam edecek.
+          </div>
+        `;
+      }
+
+      const resimler = sahne.gorseller || [];
+      const ustResim = resimler[0] ? `<img src="${resimler[0]}" alt="${sahne.baslik}" class="story-image">` : "";
+      const ortaResim = resimler[1] ? `<img src="${resimler[1]}" alt="${sahne.baslik}" class="story-image">` : "";
+      const ortaNokta = Math.ceil(sahne.metin.length / 2);
+
+      const metinHTML = sahne.metin.map((p, index) => {
+        let parca = `<p>${p}</p>`;
+        if (ortaResim && index === ortaNokta - 1) {
+          parca += ortaResim;
+        }
+        return parca;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="badge-row">
+          <span class="day-badge">${sahne.gunEtiketi}</span>
+          <span class="clock-badge">🕒 ${sahne.saat}</span>
+        </div>
+        <h1>${sahne.baslik}</h1>
+        ${ustResim}
+        <div class="story-text">
+          ${metinHTML}
+        </div>
+        ${secenekHTML}
+      `;
+    }
+
+    function secimYap(kod) {
+      if (localStorage.getItem(`dongu_secim_${bolum}`)) return;
+      localStorage.setItem(`dongu_secim_${bolum}`, kod);
+      initPage();
+    }
+
+    initPage();
+
+    const snowCanvas = document.getElementById('snow-canvas');
+    const sCtx = snowCanvas.getContext('2d');
+    let sw = snowCanvas.width = window.innerWidth;
+    let sh = snowCanvas.height = window.innerHeight;
+    const flakes = Array.from({ length: 40 }, () => ({
+      x: Math.random() * sw, y: Math.random() * sh,
+      r: Math.random() * 2 + 1, d: Math.random() * 0.7 + 0.3
+    }));
+    function drawSnow() {
+      sCtx.clearRect(0, 0, sw, sh);
+      sCtx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      sCtx.beginPath();
+      for (let f of flakes) {
+        sCtx.moveTo(f.x, f.y);
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.d;
+        f.x += Math.sin(f.y * 0.01) * 0.35;
+        if (f.y > sh) { f.y = -5; f.x = Math.random() * sw; }
+      }
+      sCtx.fill();
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+    window.addEventListener('resize', () => {
+      sw = snowCanvas.width = window.innerWidth;
+      sh = snowCanvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
