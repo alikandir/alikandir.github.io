@@ -122,7 +122,6 @@
     .scratch-box {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3;
       border-radius: 16px;
       overflow: hidden;
       background: #101722;
@@ -145,8 +144,7 @@
 
     .secret-photo {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
+      height: auto;
       display: block;
       transition: transform 0.9s ease;
     }
@@ -257,7 +255,7 @@
 
   <div class="card-wrapper">
     <span class="badge" id="cardBadge">Gün Sürprizi</span>
-    <h1 id="cardTitle">Buzlu Camın Ardındaki Anı</h1>
+    <h1 id="cardTitle">Karların ardında ne var?</h1>
     <p class="hint-text" id="hintText"> ❄️ Karı Parmağınla Temizle ❄️</p>
 
     <div class="scratch-box" id="scratchBox">
@@ -286,10 +284,10 @@
     const KART_AYARLARI = {
       storageKey: 'kazi_kazan_gun_1', // Her farklı gün dosyasında bunu değiştir (örn: gun_2, gun_3)
       rozet: '✨ Günün Anısı',
-      ustBaslik: 'Buzlu Camın Ardında Ne Var?',
-      fotograf: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80', // Kendi fotoğraf yolunu yaz
-      notBaslik: 'Gelecek Hayalimiz 🏔️',
-      notMetni: 'Bir kış akşamı şehirden uzaklaşıp karla kaplı dağlara karşı sıcak kahvelerimizi yudumladığımız o sakin tatil... Bu da yeni yıl listemizin ilk maddesi olsun.'
+      ustBaslik: 'Karların ardında ne var?',
+      fotograf: '/kazi/kazi1.jpg', // Kendi fotoğraf yolunu yaz
+      notBaslik: 'Ballı Lokumum ile İlk Tatilimiz',
+      notMetni: 'Keşke bu soğuktan kaçıp, o tatil günlerini tekrar yaşayabilsek 🌞. Karlar altında saklı kalan bu anıyı hatırlayıp içimizi ısıtalım istedim.'
     };
     // ============================================================
 
@@ -313,6 +311,13 @@
     document.getElementById('noteHeading').textContent = KART_AYARLARI.notBaslik;
     document.getElementById('noteBody').textContent = KART_AYARLARI.notMetni;
     secretPhoto.src = KART_AYARLARI.fotograf;
+
+    secretPhoto.onload = () => {
+      if (!isRevealed) {
+        drawSnowLayer();
+        initFxParticles();
+      }
+    };
 
     let isDrawing = false;
     let isRevealed = false;
@@ -691,11 +696,20 @@
     window.addEventListener('load', () => {
       initBgSnow();
       animateBgSnow();
-      drawSnowLayer();
-      initFxParticles();
-      animateFx();
-      if (localStorage.getItem(KART_AYARLARI.storageKey) === 'true') {
-        revealAll(false); // Önceden açılmışsa patlama yapmadan doğrudan açık göster
+
+      const startCard = () => {
+        drawSnowLayer();
+        initFxParticles();
+        animateFx();
+        if (localStorage.getItem(KART_AYARLARI.storageKey) === 'true') {
+          revealAll(false);
+        }
+      };
+
+      if (secretPhoto.complete && secretPhoto.naturalHeight !== 0) {
+        startCard();
+      } else {
+        secretPhoto.onload = startCard;
       }
     });
   </script>
