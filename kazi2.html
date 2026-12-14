@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kış Gecesi Anı Kartı</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    img {
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b2738 0%, #0d131d 100%);
+      color: #f4efe6;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Arka planda süzülen hafif kar canvas'ı */
+    canvas#bgSnowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .top-bar,
+    .card-wrapper {
+      position: relative;
+      z-index: 1;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f4efe6;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.96);
+    }
+
+    .card-wrapper {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(22, 31, 45, 0.96);
+      border: 1px solid rgba(243, 210, 153, 0.28);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f3d299;
+      background: rgba(243, 210, 153, 0.12);
+      border: 1px solid rgba(243, 210, 153, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #fffaf0;
+    }
+
+    .hint-text {
+      font-size: 0.88rem;
+      color: #b7c2d0;
+      margin-bottom: 14px;
+      min-height: 20px;
+      transition: opacity 0.3s;
+    }
+
+    /* Kazı kazan fotoğraf alanı - fotoğrafın orijinal oranını korur */
+    .scratch-box {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #101722;
+      border: 2px solid rgba(243, 210, 153, 0.38);
+      box-shadow: 0 0 25px rgba(142, 197, 252, 0.12), inset 0 0 20px rgba(0, 0, 0, 0.4);
+      touch-action: none;
+      cursor: grab;
+      transition: border-color 0.8s ease, box-shadow 0.8s ease;
+    }
+
+    .scratch-box:active {
+      cursor: grabbing;
+    }
+
+    /* Açılış anında zaman mührü parlaması ve zoom izni */
+    .scratch-box.revealed {
+      touch-action: auto;
+      cursor: default;
+      border-color: rgba(243, 210, 153, 0.85);
+      box-shadow: 0 0 32px rgba(243, 210, 153, 0.38), inset 0 0 12px rgba(243, 210, 153, 0.2);
+    }
+
+    .secret-photo {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.9s ease;
+    }
+
+    .scratch-box.revealed .secret-photo {
+      transform: scale(1.02);
+    }
+
+    canvas#snowCanvas,
+    canvas#fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transition: opacity 0.75s ease;
+    }
+
+    canvas#snowCanvas {
+      z-index: 2;
+    }
+
+    canvas#snowCanvas.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    canvas#fxCanvas {
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* İlerleme çubuğu */
+    .progress-wrap {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #8ec5fc, #f3d299);
+      border-radius: 999px;
+      transition: width 0.15s ease-out;
+    }
+
+    .progress-label {
+      font-size: 0.78rem;
+      color: #b7c2d0;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    /* Açılan anı / hayal notu */
+    .memory-note {
+      margin-top: 16px;
+      background: rgba(243, 210, 153, 0.08);
+      border: 0px solid rgba(243, 210, 153, 0.28);
+      border-radius: 14px;
+      text-align: left;
+      opacity: 0;
+      transform: translateY(10px);
+      max-height: 0;
+      overflow: hidden;
+      padding: 0 16px;
+      transition: all 0.55s ease;
+    }
+
+    .memory-note.visible {
+      opacity: 1;
+      transform: translateY(0);
+      max-height: 300px;
+      padding: 14px 16px;
+      border-width: 1px;
+    }
+
+    .memory-note h3 {
+      font-size: 0.98rem;
+      color: #f3d299;
+      margin-bottom: 6px;
+    }
+
+    .memory-note p {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #eae4d8;
+    }
+    .scratch-box.revealed {
+      cursor: zoom-in;
+    }
+
+    .zoom-hint {
+      font-size: 0.78rem;
+      color: #f3d299;
+      margin-top: 8px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .zoom-hint.visible {
+      opacity: 0.85;
+    }
+
+    /* Tam ekran fotoğraf büyütme (Lightbox) */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 12, 20, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 14px;
+      border: 1px solid rgba(243, 210, 153, 0.4);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Arka plan kar katmanı -->
+  <canvas id="bgSnowCanvas"></canvas>
+
+  <div class="top-bar">
+    <a href="surpriz.html" class="nav-btn">← Takvime Dön</a>
+    <button class="nav-btn" id="resetBtn">🔄 Sıfırla</button>
+  </div>
+
+  <div class="card-wrapper">
+    <span class="badge" id="cardBadge">Gün Sürprizi</span>
+    <h1 id="cardTitle">Karların ardında ne var?</h1>
+    <p class="hint-text" id="hintText">❄️ Karı Parmağınla Temizle ❄️</p>
+
+    <div class="scratch-box" id="scratchBox">
+      <img src="" alt="Gizli Anı" class="secret-photo" id="secretPhoto" />
+      <canvas id="snowCanvas"></canvas>
+      <canvas id="fxCanvas"></canvas>
+    </div>
+    <p class="zoom-hint" id="zoomHint">🔍 Büyütmek için resme dokun</p>
+    <div class="progress-wrap">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <span class="progress-label" id="progressLabel">%0</span>
+    </div>
+
+    <div class="memory-note" id="memoryNote">
+      <h3 id="noteHeading"></h3>
+      <p id="noteBody"></p>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox">
+    <img src="" alt="Büyük Görünüm" id="lightboxImg" />
+  </div>
+  <script>
+    // ============================================================
+    // BU ALANI HER GÜN İÇİN KOLAYCA DEĞİŞTİREBİLİRSİN
+    // ============================================================
+    const KART_AYARLARI = {
+      storageKey: 'kazi_kazan_gun_2', // Her farklı gün dosyasında bunu değiştir (örn: gun_2, gun_3)
+      rozet: '✨ Günün Anısı',
+      ustBaslik: 'Karların ardında ne var?',
+      fotograf: '/kazi/kazi2.jpg', // Kendi fotoğraf yolunu yaz
+      notBaslik: 'Bizim köyde böyle parklar yok da bir fotoğraf çeker misiniz? 😜',
+      notMetni: 'Şaka bir yana, bir park yürüyüşünde bile seninle geçirdiğim her an çok mutluyum. Seninle olan her anım çok değerli 💖.'
+    };
+    // ============================================================
+
+    const canvas = document.getElementById('snowCanvas');
+    const ctx = canvas.getContext('2d');
+    const fxCanvas = document.getElementById('fxCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    const bgCanvas = document.getElementById('bgSnowCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+
+    const scratchBox = document.getElementById('scratchBox');
+    const secretPhoto = document.getElementById('secretPhoto');
+    const progressFill = document.getElementById('progressFill');
+    const progressLabel = document.getElementById('progressLabel');
+    const hintText = document.getElementById('hintText');
+    const memoryNote = document.getElementById('memoryNote');
+    const resetBtn = document.getElementById('resetBtn');
+
+    document.getElementById('cardBadge').textContent = KART_AYARLARI.rozet;
+    document.getElementById('cardTitle').textContent = KART_AYARLARI.ustBaslik;
+    document.getElementById('noteHeading').textContent = KART_AYARLARI.notBaslik;
+    document.getElementById('noteBody').textContent = KART_AYARLARI.notMetni;
+    secretPhoto.src = KART_AYARLARI.fotograf;
+
+    let isDrawing = false;
+    let isRevealed = false;
+    let lastPos = null;
+    let moveCounter = 0;
+    let rafId = null;
+
+    // Efekt parçacıkları
+    let fallingSnow = [];
+    let sparkles = [];
+    let burstParticles = [];
+    let bgSnow = [];
+
+    // Arka plan (tüm ekran) hafif kar taneleri
+    function initBgSnow() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      bgSnow = [];
+      for (let i = 0; i < 18; i++) {
+        bgSnow.push({
+          x: Math.random() * bgCanvas.width,
+          y: Math.random() * bgCanvas.height,
+          r: Math.random() * 2 + 0.8,
+          speedY: Math.random() * 0.4 + 0.15,
+          drift: Math.random() * Math.PI * 2,
+          alpha: Math.random() * 0.25 + 0.08
+        });
+      }
+    }
+
+    // Kart üzerindeki kar & ışıltı parçacıkları
+    function initFxParticles() {
+      fallingSnow = [];
+      sparkles = [];
+      const w = fxCanvas.width;
+      const h = fxCanvas.height;
+
+      for (let i = 0; i < 32; i++) {
+        fallingSnow.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.2 + 0.9,
+          speedY: Math.random() * 0.65 + 0.25,
+          drift: Math.random() * Math.PI * 2,
+          alpha: Math.random() * 0.55 + 0.25
+        });
+      }
+
+      for (let i = 0; i < 18; i++) {
+        sparkles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          size: Math.random() * 5 + 3,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.045 + 0.02,
+          gold: Math.random() > 0.45
+        });
+      }
+    }
+
+    // Kazırken sıçrayan beyaz kar tanecikleri
+    function spawnScratchFlakes(x, y) {
+      for (let i = 0; i < 4; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 2.4 + 0.6;
+        burstParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.8,
+          r: Math.random() * 2.5 + 1,
+          life: 1,
+          decay: 0.04,
+          gold: false
+        });
+      }
+    }
+
+    // Açılış anında merkezden yayılan altın toz patlaması
+    function spawnGoldBurst() {
+      const cx = fxCanvas.width / 2;
+      const cy = fxCanvas.height / 2;
+      for (let i = 0; i < 36; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 3.8 + 1.2;
+        burstParticles.push({
+          x: cx + (Math.random() - 0.5) * 40,
+          y: cy + (Math.random() - 0.5) * 40,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.1,
+          r: Math.random() * 2.8 + 1.2,
+          life: 1,
+          decay: 0.02,
+          gold: true
+        });
+      }
+    }
+
+    function drawSparkleStar(context, x, y, size, alpha, isGold) {
+      if (alpha <= 0.02) return;
+      context.save();
+      context.translate(x, y);
+      context.globalAlpha = alpha;
+
+      const color = isGold ? '#ffe6a3' : '#ffffff';
+      context.strokeStyle = color;
+      context.fillStyle = color;
+      context.lineWidth = 1.2;
+
+      context.beginPath();
+      context.moveTo(-size, 0);
+      context.lineTo(size, 0);
+      context.moveTo(0, -size);
+      context.lineTo(0, size);
+      context.stroke();
+
+      context.beginPath();
+      context.arc(0, 0, size * 0.22, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    }
+
+    // Tek bir birleşik animasyon döngüsü (mobil Chrome performansı için)
+    function animateAll() {
+      // 1. Arka plan kar taneleri
+      const bw = bgCanvas.width;
+      const bh = bgCanvas.height;
+      bgCtx.clearRect(0, 0, bw, bh);
+
+      for (const f of bgSnow) {
+        f.y += f.speedY;
+        f.drift += 0.012;
+        f.x += Math.sin(f.drift) * 0.3;
+
+        if (f.y > bh + 4) {
+          f.y = -4;
+          f.x = Math.random() * bw;
+        }
+
+        bgCtx.beginPath();
+        bgCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = `rgba(220, 235, 255, ${f.alpha})`;
+        bgCtx.fill();
+      }
+
+      // 2. Kart üzerindeki efektler
+      const w = fxCanvas.width;
+      const h = fxCanvas.height;
+      fxCtx.clearRect(0, 0, w, h);
+
+      if (!isRevealed) {
+        for (const s of sparkles) {
+          s.phase += s.speed;
+          const pulse = Math.max(0, Math.sin(s.phase));
+          const alpha = Math.pow(pulse, 3) * 0.95;
+          drawSparkleStar(fxCtx, s.x, s.y, s.size, alpha, s.gold);
+
+          if (pulse < 0.02 && Math.random() < 0.05) {
+            s.x = Math.random() * w;
+            s.y = Math.random() * h;
+          }
+        }
+
+        for (const f of fallingSnow) {
+          f.y += f.speedY;
+          f.drift += 0.02;
+          f.x += Math.sin(f.drift) * 0.35;
+
+          if (f.y > h + 4) {
+            f.y = -4;
+            f.x = Math.random() * w;
+          }
+
+          fxCtx.beginPath();
+          fxCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          fxCtx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+          fxCtx.fill();
+        }
+      }
+
+      // Parçacık patlamaları (hem kazıma kar taneleri hem açılış altın tozları)
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const p = burstParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gold ? 0.04 : 0.08;
+        p.life -= p.decay;
+
+        if (p.life <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        fxCtx.fillStyle = p.gold
+          ? `rgba(255, 224, 145, ${p.life})`
+          : `rgba(255, 255, 255, ${p.life * 0.9})`;
+        fxCtx.fill();
+      }
+
+      rafId = requestAnimationFrame(animateAll);
+    }
+
+    // Kazınacak buz/kar katmanını çiz
+    function drawSnowLayer() {
+      const rect = scratchBox.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      fxCanvas.width = rect.width;
+      fxCanvas.height = rect.height;
+
+      ctx.globalCompositeOperation = 'source-over';
+
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#d5e2f0');
+      grad.addColorStop(0.5, '#b8cadc');
+      grad.addColorStop(1, '#9db4cc');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < 450; i++) {
+        const x = Math.random() * canvas.width;
+        const y = Math.random() * canvas.height;
+        const r = Math.random() * 3.4 + 0.7;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.random() * 0.5 + 0.15})`;
+        ctx.fill();
+      }
+    }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function scratch(pos) {
+      if (isRevealed) return;
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(36, canvas.width * 0.11);
+
+      ctx.beginPath();
+      if (lastPos) {
+        ctx.moveTo(lastPos.x, lastPos.y);
+      } else {
+        ctx.moveTo(pos.x, pos.y);
+      }
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+
+      spawnScratchFlakes(pos.x, pos.y);
+      lastPos = pos;
+
+      moveCounter++;
+      if (moveCounter % 15 === 0) {
+        checkProgress();
+      }
+    }
+
+    function checkProgress() {
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let cleared = 0;
+      const step = 64; // Mobil performans için optimize örnekleme adımı
+      const totalSamples = Math.floor(imgData.length / step);
+
+      for (let i = 3; i < imgData.length; i += step) {
+        if (imgData[i] < 128) cleared++;
+      }
+
+      const percent = Math.min(100, Math.round((cleared / totalSamples) * 100));
+      progressFill.style.width = percent + '%';
+      progressLabel.textContent = '%' + percent;
+
+      if (percent >= 65) {
+        revealAll(true);
+      }
+    }
+
+    function revealAll(withCelebration = true) {
+      if (isRevealed) return;
+      isRevealed = true;
+      isDrawing = false;
+      canvas.classList.add('fade-out');
+      scratchBox.classList.add('revealed');
+      progressFill.style.width = '100%';
+      progressLabel.textContent = '%100';
+      hintText.textContent = '✨ Harika, gizli anı ortaya çıktı!';
+      memoryNote.classList.add('visible');
+      localStorage.setItem(KART_AYARLARI.storageKey, 'true');
+
+      if (withCelebration) {
+        spawnGoldBurst();
+      }
+    }
+
+    // Fare & Dokunmatik olayları
+    canvas.addEventListener('mousedown', (e) => {
+      if (isRevealed) return;
+      isDrawing = true;
+      lastPos = getPos(e);
+      scratch(lastPos);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDrawing || isRevealed) return;
+      scratch(getPos(e));
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDrawing = false;
+      lastPos = null;
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (isRevealed) return;
+      e.preventDefault();
+      isDrawing = true;
+      lastPos = getPos(e);
+      scratch(lastPos);
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (!isDrawing || isRevealed) return;
+      e.preventDefault();
+      scratch(getPos(e));
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => {
+      isDrawing = false;
+      lastPos = null;
+    });
+
+    // Sıfırlama butonu
+    resetBtn.addEventListener('click', () => {
+      isRevealed = false;
+      lastPos = null;
+      moveCounter = 0;
+      burstParticles = [];
+      localStorage.removeItem(KART_AYARLARI.storageKey);
+      canvas.classList.remove('fade-out');
+      scratchBox.classList.remove('revealed');
+      memoryNote.classList.remove('visible');
+      progressFill.style.width = '0%';
+      progressLabel.textContent = '%0';
+      hintText.textContent = '❄️ Karı Parmağınla Temizle ❄️';
+      drawSnowLayer();
+    });
+
+    window.addEventListener('resize', () => {
+      initBgSnow();
+    });
+
+    // İlk yükleme
+    window.addEventListener('load', () => {
+      initBgSnow();
+
+      const startCard = () => {
+        drawSnowLayer();
+        initFxParticles();
+        if (!rafId) {
+          animateAll();
+        }
+        if (localStorage.getItem(KART_AYARLARI.storageKey) === 'true') {
+          revealAll(false);
+        }
+      };
+
+      if (secretPhoto.complete && secretPhoto.naturalHeight !== 0) {
+        startCard();
+      } else {
+        secretPhoto.onload = startCard;
+      }
+    });
+  
+  const zoomHint = document.getElementById('zoomHint');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+
+    // Kart açıldığında ipucunu göster, sıfırlanınca gizle
+    const origRevealAll = revealAll;
+    revealAll = function(withCelebration = true) {
+      origRevealAll(withCelebration);
+      zoomHint.classList.add('visible');
+    };
+
+    resetBtn.addEventListener('click', () => {
+      zoomHint.classList.remove('visible');
+    });
+
+    // Sadece kart açıldıktan sonra tıklayınca büyüt
+    scratchBox.addEventListener('click', () => {
+      if (!isRevealed) return;
+      lightboxImg.src = secretPhoto.src;
+      lightbox.classList.add('open');
+    });
+
+    // Büyütülmüş ekranda herhangi bir yere tıklayınca kapat
+    lightbox.addEventListener('click', () => {
+      lightbox.classList.remove('open');
+    });
+  </script>
+</body>
+</html>
