@@ -43,6 +43,7 @@
     }
 
     .top-bar-right {
+    
       display: flex;
       align-items: center;
       gap: 8px;
@@ -435,10 +436,11 @@
 </head>
 <body>
 
-  <div class="top-bar">
+ <div class="top-bar">
     <a href="surpriz.html" class="nav-btn">← Takvime Dön</a>
     <div class="top-bar-right">
       <button class="nav-btn memory-pill hidden" id="openMemoryBtn">💌 Anımız</button>
+      <button class="nav-btn" id="resetStarsBtn" title="Yıldızları Sıfırla">🔄 Sıfırla</button>
       <button class="nav-btn" id="soundToggle">🔊 Ses Açık</button>
     </div>
   </div>
@@ -467,8 +469,8 @@
       </div>
       <button class="play-btn" id="startBtn">Oyuna Başla ✨</button>
       <div class="legend">
-        <span>🎁 Hediye: +3</span>
-        <span>⭐ Yıldız: +5</span>
+        <span>🎁 Hediye: +2</span>
+        <span>⭐ Yıldız: +3</span>
       </div>
     </div>
 
@@ -486,7 +488,7 @@
         </div>
         <div class="polaroid-title">Kuzey Işıkları Altında</div>
         <div class="polaroid-note">
-          "Kuzey ışıklarının altında bile en güzel manzara sensin. Yeni yıl bize hep böyle güzel anılar getirsin ✨"
+          "Kuzey ışıklarının altında bile en güzel manzara sensin. Yeni yıl bize böyle güzel anılar getirsin ✨"
         </div>
       </div>
       <button class="play-btn" id="closeMemoryBtn">Anıyı Kapat & Uçmaya Devam Et ✨</button>
@@ -536,6 +538,7 @@
     const closeMemoryBtn = document.getElementById('closeMemoryBtn');
     const openMemoryBtn = document.getElementById('openMemoryBtn');
     const soundToggle = document.getElementById('soundToggle');
+    const resetStarsBtn = document.getElementById('resetStarsBtn');
 
     // Web Audio API ile hafif yılbaşı ses efektleri
     let soundEnabled = true;
@@ -726,6 +729,18 @@
       e.stopPropagation();
       if (!memoryOverlay.classList.contains('hidden')) return;
       openMemoryCard(gameState);
+    });
+    resetStarsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (confirm('Takımyıldızı yıldızlarını (0/16) sıfırlamak istiyor musun?')) {
+        constellationStars = 0;
+        constellationPulseTimer = 0;
+        starHudCount.textContent = '0/16';
+        openMemoryBtn.classList.add('hidden');
+        memoryOverlay.classList.add('hidden');
+        localStorage.removeItem('geyik_constellation_stars');
+        playTone(320, 'sine', 0.12, 0.06, 220);
+      }
     });
 
     function flap() {
@@ -1441,7 +1456,7 @@
     // Sıra: 1. Geyik, 2. Baykuş, 3. Tilki, 4. Penguen, 5. Kedi
     const SKINS = [
       { id: 'reindeer', name: 'Kuzey Geyiği 🦌', unlockScore: 0 },
-      { id: 'owl',      name: 'Kar Baykuşu 🦉',  unlockScore: 15 },
+      { id: 'owl',      name: 'Kar Baykuşu 🦉',  unlockScore: 10 },
       { id: 'fox',      name: 'Kızıl Tilki 🦊',  unlockScore: 25 },
       { id: 'penguin',  name: 'Kış Pengueni 🐧', unlockScore: 35 },
       { id: 'cat',      name: 'Lucy 🐱', unlockScore: 50 }
@@ -2098,7 +2113,7 @@
             const dy = reindeer.y - item.y;
             if (Math.hypot(dx, dy) < reindeer.radius + 16) {
               item.collected = true;
-              const bonus = item.type === 'star' ? 5 : 3;
+              const bonus = item.type === 'star' ? 3 : 2;
               score += bonus;
               scoreDisplay.textContent = score;
 
