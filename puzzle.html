@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>20 Parçalı Gerçek Yapboz 🧩❤️</title>
+  <title>Anı Yapbozu 🧩❤️</title>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -78,14 +78,22 @@
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
 
-    .hint-btn:active {
+    .hint-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: rgba(255, 248, 240, 0.2);
+      color: #a9c7b8;
+    }
+
+    .hint-btn:not(:disabled):active {
       background: var(--gold);
       color: #0b1d16;
     }
 
-    /* Yapboz Tahtası (5x4 Oran) */
+    /* Yapboz Tahtası (Oran JS ile dinamik ayarlanır) */
     .board-container {
       position: relative;
       width: 100%;
@@ -102,8 +110,6 @@
       position: absolute;
       inset: 0;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      grid-template-rows: repeat(4, 1fr);
       pointer-events: none;
     }
 
@@ -124,7 +130,7 @@
     }
 
     .hint-overlay.visible {
-      opacity: 0.55;
+      opacity: 0.58;
     }
 
     /* Parça Tepsisi */
@@ -262,12 +268,12 @@
 <body>
 
   <div class="puzzle-card">
-    <h1>Anımızı Birleştir 🧩❤️</h1>
-    <p class="subtitle">Parçaları yukarıdaki tahtaya sürükleyip bırak (20 Parça)</p>
+    <h1 id="pageTitle">Anımızı Birleştir 🧩❤️</h1>
+    <p class="subtitle" id="pageSubtitle">Parçaları yukarıdaki tahtaya sürükleyip bırak</p>
 
     <div class="top-bar">
-      <span id="progressText">Yerleşen: 0 / 20</span>
-      <button class="hint-btn" id="hintBtn">👁️ İpucu (Basılı Tut)</button>
+      <span id="progressText">Yerleşen: 0 / 0</span>
+      <button class="hint-btn" id="hintBtn" disabled>🔒 İpucu (%50'de Açılır)</button>
     </div>
 
     <div class="board-container" id="boardContainer">
@@ -287,15 +293,46 @@
 
   <script>
     // ==========================================
-    // AYARLAR
+    // ÇOKLU GÜN YAPBOZ AYARLARI (?id=1, ?id=2, ?id=3)
     // ==========================================
-    const PUZZLE_CONFIG = {
-      gorselYolu: "./biz.jpeg", // Test edeceğin görselin yolu
-      cols: 5,
-      rows: 4,
-      tamamlanmaBasligi: "20 Parçayı da Kusursuz Birleştirdin! ✨",
-      tamamlanmaMesaji: "En karmaşık anlarda bile seninle her parça tam yerine oturuyor. İyi ki varsın sevgilim ❤️"
+    const PUZZLE_LISTESI = {
+      1: {
+        baslik: "Anımızı Birleştir 🧩❤️",
+        altBaslik: "Parçaları yukarıdaki tahtaya sürükleyip bırak (12 Parça)",
+        gorselYolu: "./biz.jpeg", // 1. gün yapboz görseli
+        cols: 4,
+        rows: 3,
+        tamamlanmaBasligi: "Harikasın Sevgilim! ✨",
+        tamamlanmaMesaji: "Hayatımın her parçası seninle birleşince böyle güzel ve anlamlı oluyor. İyi ki varsın ❤️"
+      },
+      2: {
+        baslik: "Hayalimizdeki Sahne 🏡🌸",
+        altBaslik: "Parçaları birleştirerek sürpriz resmi ortaya çıkar (20 Parça)",
+        gorselYolu: "./kucuk_ev.jpeg", // 2. gün yapboz görseli (kendi dosya adını yaz)
+        cols: 5,
+        rows: 4,
+        tamamlanmaBasligi: "20 Parçayı da Kusursuz Birleştirdin! ✨",
+        tamamlanmaMesaji: "En karmaşık anlarda bile seninle her parça tam yerine oturuyor. Birlikte kuracağımız her hayale... ❤️"
+      },
+      3: {
+        baslik: "Büyük Yeni Yıl Yapbozu 🎆🧩",
+        altBaslik: "Final yapbozunu tamamla ve yılbaşı notunu aç (24 Parça)",
+        gorselYolu: "./puzzle/yilbasi.jpeg", // 3. gün yapboz görseli (kendi dosya adını yaz)
+        cols: 6,
+        rows: 5,
+        tamamlanmaBasligi: "2027'ye Hazırız Sevgilim! 🥂✨",
+        tamamlanmaMesaji: "Yeni yılda da yan yana koyacağımız binlerce güzel anı olsun. Seni çok seviyorum ❤️"
+      }
     };
+
+    // URL'den ?id= değerini oku (Yoksa 1 açılır)
+    const urlParams = new URLSearchParams(window.location.search);
+    const puzzleId = urlParams.get("id") || "1";
+    const PUZZLE_CONFIG = PUZZLE_LISTESI[puzzleId] || PUZZLE_LISTESI["1"];
+
+    // Başlık ve oranları uygula
+    document.getElementById("pageTitle").textContent = PUZZLE_CONFIG.baslik;
+    document.getElementById("pageSubtitle").textContent = PUZZLE_CONFIG.altBaslik;
 
     const boardContainer = document.getElementById("boardContainer");
     const gridGuide = document.getElementById("gridGuide");
@@ -305,11 +342,20 @@
     const hintBtn = document.getElementById("hintBtn");
     const rewardBox = document.getElementById("rewardBox");
 
-    const totalPieces = PUZZLE_CONFIG.cols * PUZZLE_CONFIG.rows;
+    const { cols, rows } = PUZZLE_CONFIG;
+    const totalPieces = cols * rows;
+    const hintUnlockThreshold = Math.ceil(totalPieces / 2);
+
+    // Tahta oranını ve kılavuz ızgarasını seçilen sütun/satıra göre ayarla
+    boardContainer.style.aspectRatio = `${cols} / ${rows}`;
+    gridGuide.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    gridGuide.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+    progressText.textContent = `Yerleşen: 0 / ${totalPieces}`;
+
     let lockedCount = 0;
     let piecesData = [];
+    let croppedDataUrl = ""; // Kırpılmış tam resim (İpucu ve final için)
 
-    // Kılavuz ızgarayı oluştur
     for (let i = 0; i < totalPieces; i++) {
       gridGuide.appendChild(document.createElement("div"));
     }
@@ -359,13 +405,10 @@
     img.src = PUZZLE_CONFIG.gorselYolu;
 
     img.onload = () => {
-      hintOverlay.style.backgroundImage = `url('${PUZZLE_CONFIG.gorselYolu}')`;
       buildJigsawPieces(img);
     };
 
     function buildJigsawPieces(image) {
-      const { cols, rows } = PUZZLE_CONFIG;
-
       // Kenar çıkıntı/girinti haritası (+1 dışa, -1 içe, 0 düz dış kenar)
       const hEdges = Array.from({ length: rows + 1 }, (_, r) =>
         Array.from({ length: cols }, () => (r === 0 || r === rows ? 0 : Math.random() > 0.5 ? 1 : -1))
@@ -374,9 +417,9 @@
         Array.from({ length: cols + 1 }, (_, c) => (c === 0 || c === cols ? 0 : Math.random() > 0.5 ? 1 : -1))
       );
 
-      // Yüksek çözünürlüklü dahili tuval boyutu
-      const boardW = 600;
-      const boardH = 480;
+      // Dinamik dahili tuval boyutu (her sütun 120px, her satır 120px)
+      const boardW = cols * 120;
+      const boardH = rows * 120;
       const tileW = boardW / cols;
       const tileH = boardH / rows;
       const tabSize = Math.min(tileW, tileH) * 0.22;
@@ -399,6 +442,10 @@
         sy = (image.height - sh) / 2;
       }
       sCtx.drawImage(image, sx, sy, sw, sh, 0, 0, boardW, boardH);
+
+      // Kırpılmış tam resmi ipucu ve kazanma anı için sakla
+      croppedDataUrl = srcCanvas.toDataURL("image/jpeg", 0.92);
+      hintOverlay.style.backgroundImage = `url('${croppedDataUrl}')`;
 
       const indices = Array.from({ length: totalPieces }, (_, i) => i);
       // Karıştır
@@ -426,7 +473,6 @@
         drawPiecePath(ctx, pad, pad, tileW, tileH, top, right, bottom, left, tabSize);
         ctx.clip();
 
-        // Görselin ilgili bölgesini parça üzerine çiz
         ctx.drawImage(
           srcCanvas,
           c * tileW - pad,
@@ -453,7 +499,7 @@
         slot.appendChild(canvas);
         pieceTray.appendChild(slot);
 
-        const pieceObj = { index, r, c, canvas, slot, pad, tileW, tileH, locked: false };
+        const pieceObj = { index, r, c, canvas, slot, pad, tileW, tileH, boardW, boardH, locked: false };
         piecesData.push(pieceObj);
         attachDragEvents(pieceObj);
       });
@@ -506,7 +552,7 @@
     }
 
     function attachDragEvents(piece) {
-      const { canvas, r, c, pad, tileW, tileH } = piece;
+      const { canvas, r, c, pad, tileW, tileH, boardW, boardH } = piece;
       let isDragging = false;
 
       canvas.addEventListener("pointerdown", (e) => {
@@ -515,10 +561,9 @@
         isDragging = true;
 
         const boardRect = boardContainer.getBoundingClientRect();
-        const scaleX = boardRect.width / 600;
-        const scaleY = boardRect.height / 480;
+        const scaleX = boardRect.width / boardW;
+        const scaleY = boardRect.height / boardH;
 
-        // Sürüklerken tahtadaki gerçek boyutuna getir
         const realW = canvas.width * scaleX;
         const realH = canvas.height * scaleY;
 
@@ -535,16 +580,15 @@
           moveAt(moveEvent.clientX, moveEvent.clientY, realW, realH);
         };
 
-        const onPointerUp = (upEvent) => {
+        const onPointerUp = () => {
           if (!isDragging) return;
           isDragging = false;
           window.removeEventListener("pointermove", onPointerMove);
           window.removeEventListener("pointerup", onPointerUp);
 
-          // SADECE PARMAK BIRAKILDIĞINDA DOĞRU KONUM KONTROLÜ
           const currentBoardRect = boardContainer.getBoundingClientRect();
-          const sX = currentBoardRect.width / 600;
-          const sY = currentBoardRect.height / 480;
+          const sX = currentBoardRect.width / boardW;
+          const sY = currentBoardRect.height / boardH;
 
           const targetLeft = currentBoardRect.left + (c * tileW - pad) * sX;
           const targetTop = currentBoardRect.top + (r * tileH - pad) * sY;
@@ -556,7 +600,6 @@
           const tolerance = Math.min(tileW * sX, tileH * sY) * 0.42;
 
           if (dist <= tolerance) {
-            // Doğru yuvaya oturt!
             piece.locked = true;
             lockedCount++;
             playSound("snap");
@@ -569,15 +612,19 @@
             canvas.style.height = `${canvas.height * sY}px`;
             boardContainer.appendChild(canvas);
 
-            // Tepsideki boş yuvayı kaldır
             piece.slot.remove();
             progressText.textContent = `Yerleşen: ${lockedCount} / ${totalPieces}`;
+
+            // %50 tamamlanınca İpucu butonunun kilidini aç
+            if (lockedCount >= hintUnlockThreshold && hintBtn.disabled) {
+              hintBtn.disabled = false;
+              hintBtn.textContent = "👁️ İpucu (Basılı Tut)";
+            }
 
             if (lockedCount === totalPieces) {
               handleWin();
             }
           } else {
-            // Yanlış yer -> tepsiye geri dön
             playSound("wrong");
             canvas.classList.remove("dragging");
             canvas.classList.add("in-tray");
@@ -600,11 +647,15 @@
     }
 
     function handleWin() {
-        // Tamamlandığında aradaki çizgileri kaldırıp tek parça resmi göster
+      // Tamamlandığında aradaki çizgileri kaldırıp birebir aynı kırpılmış tek parça resmi göster
       const fullImg = document.createElement("img");
-      fullImg.src = PUZZLE_CONFIG.gorselYolu;
+      fullImg.src = croppedDataUrl;
       fullImg.style.cssText = "position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:12px; z-index:4; animation: fadeUp 0.6s ease;";
       boardContainer.appendChild(fullImg);
+
+      // İlerlemeyi kaydet (İstersen takvimde tamamlandı işareti için kullanılabilir)
+      localStorage.setItem(`puzzle_solved_${puzzleId}`, "true");
+
       playSound("win");
       launchConfetti();
       document.getElementById("trayLabel").style.display = "none";
@@ -618,8 +669,10 @@
       }, 400);
     }
 
-    // İpucu
-    hintBtn.addEventListener("pointerdown", () => hintOverlay.classList.add("visible"));
+    // İpucu (Sadece kilidi açıldıysa çalışır)
+    hintBtn.addEventListener("pointerdown", () => {
+      if (!hintBtn.disabled) hintOverlay.classList.add("visible");
+    });
     window.addEventListener("pointerup", () => hintOverlay.classList.remove("visible"));
     hintBtn.addEventListener("pointerleave", () => hintOverlay.classList.remove("visible"));
 
