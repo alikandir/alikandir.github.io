@@ -299,24 +299,24 @@
       1: {
         baslik: "Anımızı Birleştir 🧩❤️",
         altBaslik: "Parçaları yukarıdaki tahtaya sürükleyip bırak (12 Parça)",
-        gorselYolu: "./biz.jpeg", // 1. gün yapboz görseli
+        gorselYolu: "./puzzle/yemek.jpeg", // 1. gün yapboz görseli
         cols: 4,
         rows: 3,
         tamamlanmaBasligi: "Harikasın Sevgilim! ✨",
-        tamamlanmaMesaji: "Hayatımın her parçası seninle birleşince böyle güzel ve anlamlı oluyor. İyi ki varsın ❤️"
+        tamamlanmaMesaji: "O ızgaradaki soya soslu tavuğun tadı bir başkaydı."
       },
       2: {
-        baslik: "Hayalimizdeki Sahne 🏡🌸",
+        baslik: "Sen Aydınlatırsın Geceyi 🌌",
         altBaslik: "Parçaları birleştirerek sürpriz resmi ortaya çıkar (20 Parça)",
-        gorselYolu: "./kucuk_ev.jpeg", // 2. gün yapboz görseli (kendi dosya adını yaz)
+        gorselYolu: "./puzzle/starry_night.jpeg", // 2. gün yapboz görseli (kendi dosya adını yaz)
         cols: 5,
         rows: 4,
         tamamlanmaBasligi: "20 Parçayı da Kusursuz Birleştirdin! ✨",
-        tamamlanmaMesaji: "En karmaşık anlarda bile seninle her parça tam yerine oturuyor. Birlikte kuracağımız her hayale... ❤️"
+        tamamlanmaMesaji: "En karanlık gecede bile senin ışıltın bana yol gösteriyor ❤️."
       },
       3: {
         baslik: "Büyük Yeni Yıl Yapbozu 🎆🧩",
-        altBaslik: "Final yapbozunu tamamla ve yılbaşı notunu aç (24 Parça)",
+        altBaslik: "Final yapbozunu tamamla ve yılbaşı notunu aç (30 Parça)",
         gorselYolu: "./puzzle/yilbasi.jpeg", // 3. gün yapboz görseli (kendi dosya adını yaz)
         cols: 6,
         rows: 5,
@@ -341,7 +341,7 @@
     const progressText = document.getElementById("progressText");
     const hintBtn = document.getElementById("hintBtn");
     const rewardBox = document.getElementById("rewardBox");
-
+    
     const { cols, rows } = PUZZLE_CONFIG;
     const totalPieces = cols * rows;
     const hintUnlockThreshold = Math.ceil(totalPieces / 2);
@@ -418,8 +418,14 @@
       );
 
       // Dinamik dahili tuval boyutu (her sütun 120px, her satır 120px)
-      const boardW = cols * 120;
-      const boardH = rows * 120;
+      // ESKİ HALİ:
+// const boardW = cols * 120;
+// const boardH = rows * 120;
+
+// YENİ HALİ (Retina / Yüksek Çözünürlüklü Keskinlik):
+const dpr = Math.min(window.devicePixelRatio || 2, 3);
+const boardW = cols * 120 * dpr;
+const boardH = rows * 120 * dpr;
       const tileW = boardW / cols;
       const tileH = boardH / rows;
       const tabSize = Math.min(tileW, tileH) * 0.22;

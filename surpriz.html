@@ -91,7 +91,28 @@
                 opacity: 0.85;
             }
         }
-        
+        /* Sağ Üst Arka Plan Zaman Döngüsü Saati */
+        .clock-bg {
+            position: fixed;
+            right: 190px;
+            top: 15px;
+            width: 160px;
+            max-width: 16vw;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.92;
+            filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.5));
+        }
+
+        @media (max-width: 600px) {
+            .clock-bg {
+                width: 95px;
+                right: 120px;
+                top: 10px;
+                opacity: 0.7;
+            }
+        }
+                
         :root {
             --primary-bg: #0b2418;
             --secondary-bg: #133827;
@@ -821,6 +842,7 @@
     <img src="./elf.png" alt="Yılbaşı Elfi" class="elf-bg">
     <img src="./kedi.png" alt="Yılbaşı Kedisi" class="cat-bg">
     <img src="./titanic/titanic.png" alt="Titanic" class="titanic-bg">
+    <img src="./saat.png" alt="Zaman Döngüsü Saati" class="clock-bg">
 
     <div class="container">
         <header>
@@ -968,73 +990,124 @@
                 linkText: "Finali Oku →"
             },
             17: {
-                title: "Karlar Altında Bir Anı ❄️",
-                text: "Aşkilobum anımız karlar altında kalmış, hadi karları temizleyip anımızı kurtaralım!",
-                linkUrl: "kazi1.html",
-                linkText: "Karları Temizle →"
-            },
-            18: { title: "DNR kuponu" },
-            19: { title: "Oyun zamanı! 🎮",
-                text: "Yeni yıla az kaldı, hediyeleri hazırlaması için Noel babanın geyiğine yardım etmelisin! Belki de yıldızlar sana bir sürpriz hazırlamıştır... 🌟",
-                linkUrl: "geyik.html",
-                linkText: "Oyna →" },
-            20: {
-                title: "Sanma Balım Herkesi Sen Sâdıkane Yâr Olur...",
-                text: "İstediğin yerden bak her yolun sonu sana çıkar. 💘",
-                chessPoem: [
-                    ["Ayça", "benim", "tek", "yuvam."],
-                    ["Benim", "kalbim", "seninle", "huzurlu."],
-                    ["Tek", "seninle", "gelecek", "umutlu."],
-                    ["Yuvam", "huzurlu,", "umutlu", "yarınım."]
-                ]
-            },
-            21: {
-                title: "Karlar Altında Bir Anı-2❄️",
-                text: "Aşkilobum anımız karlar altında kalmış, hadi karları temizleyip anımızı kurtaralım!",
-                linkUrl: "kazi2.html",
-                linkText: "Karları Temizle →"
-            },
-            22: { title: "Rossman Kuponu", text: "Buraya 22 Aralık hediyeni yazabilirsin." },
-            23: {
-                title: "Bir Küçük Ev, İki Tas Çorba 🍲🏡",
-                text: "Bu şarkıyı ne zaman dinlesem aklımda canlanan sahne.",
-                image: "./kucuk_ev.jpeg",
-                songSrc: "./iki_tas_corba.mp3",
-                lyrics: "Bir küçük ev vardı, tepesinde, eteğinde<br>Tahta bir masa vardı, bahçesinde, üzerinde<br>İki tas çorba vardı, sıcak sıcak, içmesen de<br>İnan ki valla ben yaşardım hep seninle..."
-            },
-            24: {
-                title: "Sana Özel VIP Hediye 💆‍♀️✨",
-                text: "Yorgunluğunu atman için ömür boyu geçerli özel ayrıcalığın hazır!",
-                coupon: {
-                    tag: "VIP ALTIN KART • SINIRSIZ",
-                    heading: "💆‍♀️ Sınırsız Masaj Kuponu 💆‍♀️",
-                    desc: "İstediğin zaman sırt, omuz veya ayak masajı talep etme hakkı! İtiraz kabul edilmez; butona bastığın an sıradaki buluşma için rezervasyonun oluşturulur.",
-                    valid: "Geçerlilik: Sonsuza Kadar",
-                    code: "KOD: AYCA-VIP-2027"
-                }
-            },
-            25: {
-                title: "Karlar Altında Bir Anı-3❄️",
-                text: "Aşkilobum anımız karlar altında kalmış, hadi karları temizleyip anımızı kurtaralım!",
-                linkUrl: "kazi3.html",
-                linkText: "Karları Temizle →"
-            },
-            26: {
-                title: "Ayça Kafe",
-                text: "Sevgilim kafe açmış. Hadi ona uğrayıp bir kahve içelim ☕",
-                linkUrl: "kafe.html",
-                linkText: "Kafe'ye Git →"
-            },
-            27: { title: "27 Aralık Sürprizi 🎁", text: "Buraya 27 Aralık hediyeni yazabilirsin." },
-            28: {
-                title: "Karlar Altında Bir Anı-4❄️",
-                text: "Aşkilobum anımız karlar altında kalmış, hadi karları temizleyip anımızı kurtaralım!",
-                linkUrl: "kazi4.html",
-                linkText: "Karları Temizle →"
-            },
-            29: { title: "29 Aralık Sürprizi 🎁", text: "Buraya 29 Aralık hediyeni yazabilirsin." },
-            30: { title: "30 Aralık Sürprizi 🎁", text: "Buraya 30 Aralık hediyeni yazabilirsin." },
-            31: { title: "Mutlu Yıllar Sevgilim! 🎆", text: "Yeni yıla seninle girmek en büyük hediye. Nice mutlu senelerimize!" }
+            title: "Oyun Zamanı! 🎮",
+            text: "Yeni yıla az kaldı, hediyeleri hazırlaması için Noel Baba'nın geyiğine yardım etmelisin! Belki de yıldızlar sana bir sürpriz hazırlamıştır... 🌟",
+            linkUrl: "geyik.html",
+            linkText: "Oyna →"
+        },
+        18: {
+            title: "Kitap & Keyif Hediyesi 📚✨",
+            text: "Yeni yıl öncesi keyif yapman için bugünkü sürpriz hediye çekin hazır aşkilobum!",
+            coupon: {
+                tag: "HEDİYE ÇEKİ • 500 TL",
+                heading: "📚 500 TL D&R Hediye Kuponu 📚",
+                desc: "İster uzun zamandır listende olan kitapları, ister çizim defterlerini, ister en sevdiğin kahve kupasını al! D&R'dan gönlünce seçeceğin 500 TL'lik alışverişin benden.",
+                valid: "Geçerlilik: İstediğin İlk D&R Turu",
+                code: "KOD: AYCA-DNR-500",
+                btnText: "📚 D&R Turu Başlat 📲",
+                stampText: "✅ KUPON AKTİF • D&R ALIŞVERİŞİ ONAYLANDI!",
+                waMsg: "500 TL D&R Hediye Kuponumu kullanıyorum! İlk fırsatta D&R'a gidiyoruz 📚❤️"
+            }
+        },
+        19: {
+            title: "Saklı Tablo 1 🧩",
+            text: "Balım bugünkü sürprizim parçalara ayrılmış! Hepsini birleştirip saklı resmi onarabilir misin?",
+            linkUrl: "puzzle.html?id=1",
+            linkText: "Puzzle'a Başla →"
+        },
+        20: {
+            title: "Sanma Balım Herkesi Sen Sâdıkane Yâr Olur...",
+            text: "İstediğin yerden bak her yolun sonu sana çıkar. 💘",
+            chessPoem: [
+                ["Ayça", "benim", "tek", "yuvam."],
+                ["Benim", "kalbim", "seninle", "huzurlu."],
+                ["Tek", "seninle", "gelecek", "umutlu."],
+                ["Yuvam", "huzurlu,", "umutlu", "yarınım."]
+            ]
+        },
+        21: {
+            title: "Karlar Altında Bir Anı ❄️",
+            text: "Aşkilobum anımız karlar altında kalmış, hadi karları temizleyip anımızı kurtaralım!",
+            linkUrl: "kazi1.html",
+            linkText: "Karları Temizle →"
+        },
+        22: {
+            title: "Kendini Şımartma Günü 💄✨",
+            text: "Bugün kendini biraz şımartma zamanı balım! Sepetini dilediğin gibi doldurabilirsin.",
+            coupon: {
+                tag: "HEDİYE ÇEKİ • 750 TL",
+                heading: "🛍️ 750 TL Rossmann Hediye Kuponu 🛍️",
+                desc: "En sevdiğin bakım ürünlerinden makyaj malzemelerine, kokulu mumlardan tatlı atıştırmalıklara kadar Rossmann'da canının çektiği her şey için 750 TL'lik alışveriş hakkın hazır!",
+                valid: "Geçerlilik: İlk Rossmann Ziyareti",
+                code: "KOD: AYCA-ROSS-750",
+                btnText: "🛍️ Rossmann Turu Başlat 📲",
+                stampText: "✅ KUPON AKTİF • ROSSMANN ALIŞVERİŞİ ONAYLANDI!",
+                waMsg: "750 TL Rossmann Hediye Kuponumu kullanıyorum! Alışverişe hazır ol 🛍️❤️"
+            }
+        },
+        23: {
+            title: "Karlar Altında Bir Anı 2 ❄️",
+            text: "Aşkilobum anımız karlar altında kalmış, hadi karları temizleyip anımızı kurtaralım!",
+            linkUrl: "kazi2.html",
+            linkText: "Karları Temizle →"
+        },
+        24: {
+            title: "Ayça Kafe ☕",
+            text: "Sevgilim kafe açmış. Hadi ona uğrayıp bir kahve içelim ☕",
+            linkUrl: "kafe.html",
+            linkText: "Kafe'ye Git →"
+        },
+        25: {
+            title: "Saklı Tablo 2 🧩",
+            text: "Bugün işin biraz daha zor ama sen halledersin! Parçaları birleştir, bakalım bu tablodan ne çıkacak sevgilim?",
+            linkUrl: "puzzle.html?id=2",
+            linkText: "Puzzle'ı Çöz →"
+        },
+        26: {
+            title: "Sana Özel VIP Hediye 💆‍♀️✨",
+            text: "Dünkü puzzle yorgunluğunu atman için ömür boyu geçerli özel ayrıcalığın hazır!",
+            coupon: {
+                tag: "VIP ALTIN KART • SINIRSIZ",
+                heading: "💆‍♀️ Sınırsız Masaj Kuponu 💆‍♀️",
+                desc: "İstediğin zaman sırt, omuz veya ayak masajı talep etme hakkı! İtiraz kabul edilmez; butona bastığın an sıradaki buluşma için rezervasyonun oluşturulur.",
+                valid: "Geçerlilik: Sonsuza Kadar",
+                code: "KOD: AYCA-VIP-2027",
+                btnText: "💆‍♀️ Masaj Rezervasyonu Yap 📲",
+                stampText: "✅ REZERVASYON ALINDI • ALİ GÖREVE HAZIR!",
+                waMsg: "VIP Masaj Kartımı kullanıyorum! Sırt masajı rezervasyonumu aldım 💆‍♀️❤️"
+            }
+        },
+        27: {
+            title: "Karlar Altında Bir Anı 3 ❄️",
+            text: "Aşkilobum anımız karlar altında kalmış, hadi karları temizleyip anımızı kurtaralım!",
+            linkUrl: "kazi3.html",
+            linkText: "Karları Temizle →"
+        },
+        28: {
+            title: "Bir Küçük Ev, İki Tas Çorba 🍲🏡",
+            text: "Bu şarkıyı ne zaman dinlesem aklımda canlanan sahne.",
+            image: "./kucuk_ev.jpeg",
+            songSrc: "./iki_tas_corba.mp3",
+            lyrics: "Bir küçük ev vardı, tepesinde, eteğinde<br>Tahta bir masa vardı, bahçesinde, üzerinde<br>İki tas çorba vardı, sıcak sıcak, içmesen de<br>İnan ki valla ben yaşardım hep seninle..."
+        },
+        29: {
+            title: "Saklı Tablo 3 🧩",
+            text: "En zorunu sona sakladım fıstığım, bakalım bu yılbaşı tablosunu onarabilecek misin?",
+            linkUrl: "puzzle.html?id=3",
+            linkText: "Puzzle'ı Tamamla →"
+        },
+        30: {
+            title: "Karlar Altında Bir Anı 4 ❄️",
+            text: "Geçmişteki son anımızı da karların altından çıkaralım aşkilobum; yarın ise geleceğimizin hikayesi başlıyor!",
+            linkUrl: "kazi4.html",
+            linkText: "Karları Temizle →"
+        },
+        31: {
+            title: "2026 Büyük Final: Bizim Hikayemiz 🎬❤️",
+            text: "Yılın son gününde, birlikte yazacağımız o en güzel hikayenin fragmanı senin için hazırlandı bebeğim..",
+            linkUrl: "up.html",
+            linkText: "Hikayemizi İzle →"
+        }
         };
         
         
@@ -1148,7 +1221,16 @@
             
             let contentHtml = `<p>${gift.text || ''}</p>`;
 
-            if (gift.coupon) {
+           if (gift.coupon) {
+                const btnHtml = gift.coupon.btnText ? `
+                    <button class="coupon-use-btn" id="use-coupon-btn">
+                        ${gift.coupon.btnText}
+                    </button>
+                    <div class="coupon-stamp" id="coupon-stamp">
+                        ${gift.coupon.stampText || '✅ KUPON KULLANILDI!'}
+                    </div>
+                ` : '';
+
                 contentHtml += `
                     <div class="vip-coupon">
                         <div class="coupon-tag">${gift.coupon.tag}</div>
@@ -1158,12 +1240,7 @@
                             <span>${gift.coupon.valid}</span>
                             <span>${gift.coupon.code}</span>
                         </div>
-                        <button class="coupon-use-btn" id="use-coupon-btn">
-                            💆‍♀️ Masaj Rezervasyonu Yap 📲 
-                        </button>
-                        <div class="coupon-stamp" id="coupon-stamp">
-                            ✅ REZERVASYON ALINDI • ALİ GÖREVE HAZIR!
-                        </div>
+                        ${btnHtml}
                     </div>
                 `;
             }
@@ -1203,13 +1280,13 @@
 
             const couponBtn = document.getElementById('use-coupon-btn');
             const couponStamp = document.getElementById('coupon-stamp');
-            if (couponBtn && couponStamp) {
+            if (couponBtn && couponStamp && gift.coupon) {
                 couponBtn.addEventListener('click', () => {
                     couponStamp.classList.add('active');
                     launchConfetti();
 
-                    const telefonNo = "+905415634819"; // Kendi numaranı yaz
-                    const mesaj = "VIP Masaj Kartımı kullanıyorum! Sırt masajı rezervasyonumu aldım 💆‍♀️❤️";
+                    const telefonNo = "+905415634819";
+                    const mesaj = gift.coupon.waMsg || `${gift.coupon.heading} kuponumu kullanıyorum! ❤️`;
                     const waUrl = `https://wa.me/${telefonNo}?text=${encodeURIComponent(mesaj)}`;
 
                     setTimeout(() => {
