@@ -996,17 +996,17 @@
             linkText: "Oyna →"
         },
         18: {
-            title: "Kitap & Keyif Hediyesi 📚✨",
-            text: "Yeni yıl öncesi keyif yapman için bugünkü sürpriz hediye çekin hazır aşkilobum!",
+            title: "Kütüphanemizi Büyütüyoruz 📚",
+            text: "D&R Kuponu",
             coupon: {
                 tag: "HEDİYE ÇEKİ • 500 TL",
                 heading: "📚 500 TL D&R Hediye Kuponu 📚",
                 desc: "İster uzun zamandır listende olan kitapları, ister çizim defterlerini, ister en sevdiğin kahve kupasını al! D&R'dan gönlünce seçeceğin 500 TL'lik alışverişin benden.",
-                valid: "Geçerlilik: İstediğin İlk D&R Turu",
-                code: "KOD: AYCA-DNR-500",
+                valid: "Geçerlilik: 1 Yıl",
+                code: "KOD: Gün İçinde Geliyor",
                 btnText: "📚 D&R Turu Başlat 📲",
-                stampText: "✅ KUPON AKTİF • D&R ALIŞVERİŞİ ONAYLANDI!",
-                waMsg: "500 TL D&R Hediye Kuponumu kullanıyorum! İlk fırsatta D&R'a gidiyoruz 📚❤️"
+                stampText: "✅ YÖNLENDİRİLİYOR. İYİ ALIŞVERİŞLER!",
+                url:"https://www.dr.com.tr"
             }
         },
         19: {
@@ -1041,8 +1041,8 @@
                 valid: "Geçerlilik: İlk Rossmann Ziyareti",
                 code: "KOD: AYCA-ROSS-750",
                 btnText: "🛍️ Rossmann Turu Başlat 📲",
-                stampText: "✅ KUPON AKTİF • ROSSMANN ALIŞVERİŞİ ONAYLANDI!",
-                waMsg: "750 TL Rossmann Hediye Kuponumu kullanıyorum! Alışverişe hazır ol 🛍️❤️"
+                stampText: "✅ YÖNLENDİRİLİYOR. İYİ ALIŞVERİŞLER!",
+                url: "https://www.rossmann.com.tr"
             }
         },
         23: {
@@ -1074,7 +1074,7 @@
                 code: "KOD: AYCA-VIP-2027",
                 btnText: "💆‍♀️ Masaj Rezervasyonu Yap 📲",
                 stampText: "✅ REZERVASYON ALINDI • ALİ GÖREVE HAZIR!",
-                waMsg: "VIP Masaj Kartımı kullanıyorum! Sırt masajı rezervasyonumu aldım 💆‍♀️❤️"
+                waMsg: "VIP Masaj Kartımı kullanıyorum! Randevu oluşturun Ali Bey 💆‍♀️❤️"
             }
         },
         27: {
@@ -1278,19 +1278,24 @@
 
             document.getElementById('modal-content').innerHTML = contentHtml;
 
-            const couponBtn = document.getElementById('use-coupon-btn');
+       const couponBtn = document.getElementById('use-coupon-btn');
             const couponStamp = document.getElementById('coupon-stamp');
             if (couponBtn && couponStamp && gift.coupon) {
                 couponBtn.addEventListener('click', () => {
                     couponStamp.classList.add('active');
                     launchConfetti();
 
-                    const telefonNo = "+905415634819";
-                    const mesaj = gift.coupon.waMsg || `${gift.coupon.heading} kuponumu kullanıyorum! ❤️`;
-                    const waUrl = `https://wa.me/${telefonNo}?text=${encodeURIComponent(mesaj)}`;
+                    let targetUrl;
+                    if (gift.coupon.url) {
+                        targetUrl = gift.coupon.url;
+                    } else {
+                        const telefonNo = "+905415634819";
+                        const mesaj = gift.coupon.waMsg || `${gift.coupon.heading} kuponumu kullanıyorum! ❤️`;
+                        targetUrl = `https://wa.me/${telefonNo}?text=${encodeURIComponent(mesaj)}`;
+                    }
 
                     setTimeout(() => {
-                        window.open(waUrl, '_blank');
+                        window.open(targetUrl, '_blank');
                     }, 900);
                 });
             }
