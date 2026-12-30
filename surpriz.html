@@ -1523,5 +1523,428 @@
         });
         
     </script>
+    <!-- 31 Aralık Havai Fişek Katmanı (Gelişmiş) -->
+<canvas id="nyeFireworks" aria-hidden="true"></canvas>
+
+<style>
+  #nyeFireworks {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 50; /* Kutuların arkasında kalsın istersen 0 veya 1 yap */
+  }
+</style>
+
+<script>
+  (() => {
+    
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const canvas = document.getElementById('nyeFireworks');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    let w = 0, h = 0;
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // İlk renk ana gövde, ikinci iç çekirdek/kontrast, üçüncü ışıltı
+    const PALETTES = [
+      ['#ffd97d', '#fff3c4', '#ffae52'], // Altın şampanya
+      ['#ff9b85', '#ffd7c2', '#f5d08a'], // Mercan & altın
+      ['#8fd3ff', '#dcf4ff', '#ffe9a8'], // Buz mavisi & altın
+      ['#c9a7ff', '#ffe3a8', '#fff5dc'], // Lila & şampanya
+      ['#8ef0c8', '#ffe49e', '#e9fff6']  // Nane & sıcak altın
+    ];
+
+    const MAX_PARTICLES = 480;
+    const rockets = [];
+    const particles = [];
+    const flashes = [];
+    const pendingTimers = new Set();
+
+    function rand(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function schedule(fn, delay) {
+      const id = setTimeout(() => {
+        pendingTimers.delete(id);
+        if (running) fn();
+      }, delay);
+      pendingTimers.add(id);
+    }
+
+    function clearScheduled() {
+      pendingTimers.forEach((id) => clearTimeout(id));
+      pendingTimers.clear();
+    }
+
+    function launchRocket(zoneMin = 0.14, zoneMax = 0.86) {
+      if (rockets.length >= 5) return;
+      const sx = w * rand(zoneMin, zoneMax);
+      const tx = Math.min(w * 0.9, Math.max(w * 0.1, sx + rand(-w * 0.1, w * 0.1)));
+      const ty = h * rand(0.13, 0.37);
+      const gravity = 0.17;
+      const distance = h + 12 - ty;
+      const vy = -Math.sqrt(2 * gravity * distance);
+      const flightFrames = Math.abs(vy) / gravity;
+      const vx = (tx - sx) / flightFrames;
+      const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+
+      rockets.push({
+        x: sx,
+        y: h + 12,
+        vx,
+        vy,
+        ty,
+        gravity,
+        palette,
+        trail: [{ x: sx, y: h + 12 }]
+      });
+    }
+
+    function launchWave() {
+      const roll = Math.random();
+      if (roll < 0.38) {
+        launchRocket(0.18, 0.82);
+      } else if (roll < 0.82) {
+        // Kısa zaman farkıyla iki farklı bölgeden ikili patlama
+        const leftFirst = Math.random() < 0.5;
+        launchRocket(leftFirst ? 0.12 : 0.56, leftFirst ? 0.44 : 0.88);
+        schedule(() => {
+          launchRocket(leftFirst ? 0.56 : 0.12, leftFirst ? 0.88 : 0.44);
+        }, rand(180, 460));
+      } else {
+        // Arada sırada 3'lü şenlik dalgası
+        launchRocket(0.12, 0.32);
+        schedule(() => launchRocket(0.4, 0.6), rand(150, 280));
+        schedule(() => launchRocket(0.68, 0.88), rand(320, 520));
+      }
+    }
+
+    function createParticle(x, y, vx, vy, opts) {
+      if (particles.length >= MAX_PARTICLES) return;
+      particles.push({
+        x,
+        y,
+        vx,
+        vy,
+        color: opts.color,
+        size: opts.size,
+        alpha: 1,
+        decay: opts.decay,
+        drag: opts.drag,
+        gravity: opts.gravity,
+        twinkle: opts.twinkle,
+        maxTrail: opts.maxTrail,
+        trail: [{ x, y }],
+        flickerRate: rand(0.35, 0.65)
+      });
+    }
+
+    function explode(x, y, palette) {
+      const [mainColor, coreColor, glitterColor] = palette;
+      const typeRoll = Math.random();
+
+      // Kısa süreli merkez parlama flaşı
+      flashes.push({
+        x,
+        y,
+        color: mainColor,
+        radius: 6,
+        maxRadius: rand(65, 110),
+        alpha: 0.9
+      });
+
+      if (typeRoll < 0.27) {
+        // Söğüt (Willow): Uzun, ağır süzülen altın sim izleri
+        const count = 52 + Math.floor(Math.random() * 14);
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + rand(-0.08, 0.08);
+          const speed = rand(1.6, 5.2);
+          createParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, {
+            color: i % 3 === 0 ? coreColor : '#ffd275',
+            size: rand(1.7, 2.5),
+            decay: rand(0.0085, 0.013),
+            drag: 0.968,
+            gravity: 0.068,
+            twinkle: true,
+            maxTrail: 8
+          });
+        }
+      } else if (typeRoll < 0.48) {
+        // Parlak Halka + ışıltılı çekirdek
+        const ringCount = 36;
+        const ringSpeed = rand(4.0, 5.2);
+        const tilt = rand(0.75, 1.0);
+        for (let i = 0; i < ringCount; i++) {
+          const angle = (Math.PI * 2 * i) / ringCount;
+          createParticle(x, y, Math.cos(angle) * ringSpeed, Math.sin(angle) * ringSpeed * tilt, {
+            color: mainColor,
+            size: rand(1.9, 2.6),
+            decay: rand(0.013, 0.018),
+            drag: 0.962,
+            gravity: 0.045,
+            twinkle: Math.random() < 0.65,
+            maxTrail: 5
+          });
+        }
+        for (let i = 0; i < 20; i++) {
+          const angle = rand(0, Math.PI * 2);
+          const speed = rand(0.9, 2.6);
+          createParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, {
+            color: coreColor,
+            size: rand(1.5, 2.2),
+            decay: rand(0.015, 0.022),
+            drag: 0.955,
+            gravity: 0.04,
+            twinkle: true,
+            maxTrail: 4
+          });
+        }
+      } else {
+        // Çift katmanlı krizantem
+        const outerCount = 48 + Math.floor(Math.random() * 14);
+        for (let i = 0; i < outerCount; i++) {
+          const angle = (Math.PI * 2 * i) / outerCount + rand(-0.1, 0.1);
+          const speed = rand(2.8, 6.0);
+          createParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, {
+            color: i % 4 === 0 ? glitterColor : mainColor,
+            size: rand(1.8, 2.6),
+            decay: rand(0.011, 0.017),
+            drag: 0.962,
+            gravity: 0.052,
+            twinkle: Math.random() < 0.5,
+            maxTrail: 6
+          });
+        }
+        const innerCount = 20;
+        for (let i = 0; i < innerCount; i++) {
+          const angle = (Math.PI * 2 * i) / innerCount + rand(-0.15, 0.15);
+          const speed = rand(1.2, 3.0);
+          createParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, {
+            color: coreColor,
+            size: rand(1.5, 2.2),
+            decay: rand(0.014, 0.021),
+            drag: 0.958,
+            gravity: 0.045,
+            twinkle: true,
+            maxTrail: 4
+          });
+        }
+      }
+
+      // Ekstra ince sim serpintisi (gerçekçi parıltı hissi)
+      for (let i = 0; i < 14; i++) {
+        const angle = rand(0, Math.PI * 2);
+        const speed = rand(1.5, 4.4);
+        createParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, {
+          color: '#fff7e0',
+          size: rand(1.1, 1.6),
+          decay: rand(0.009, 0.015),
+          drag: 0.945,
+          gravity: 0.032,
+          twinkle: true,
+          maxTrail: 2
+        });
+      }
+    }
+
+    let running = true;
+    let lastTs = null;
+    let trailAcc = 0;
+    let nextWaveIn = rand(1100, 1700);
+    let waveTimer = 0;
+
+    function animate(ts) {
+      if (!running) return;
+      if (lastTs === null) lastTs = ts;
+      const delta = Math.min(ts - lastTs, 50);
+      lastTs = ts;
+      const dt = delta / 16.6667;
+
+      trailAcc += delta;
+      const sampleTrail = trailAcc >= 16;
+      if (sampleTrail) trailAcc %= 16;
+
+      waveTimer += delta;
+      if (waveTimer >= nextWaveIn) {
+        launchWave();
+        waveTimer = 0;
+        nextWaveIn = rand(1050, 1950);
+      }
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+
+      // Patlama merkez flaşları
+      for (let i = flashes.length - 1; i >= 0; i--) {
+        const f = flashes[i];
+        f.radius += (f.maxRadius - f.radius) * Math.min(1, 0.2 * dt);
+        f.alpha -= 0.055 * dt;
+        if (f.alpha <= 0) {
+          flashes.splice(i, 1);
+          continue;
+        }
+        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.radius);
+        grad.addColorStop(0, `rgba(255, 248, 224, ${f.alpha * 0.55})`);
+        grad.addColorStop(0.35, `rgba(245, 208, 138, ${f.alpha * 0.2})`);
+        grad.addColorStop(1, 'rgba(245, 208, 138, 0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Yükselen roketler
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.x += r.vx * dt;
+        r.vy += r.gravity * dt;
+        r.y += r.vy * dt;
+
+        if (sampleTrail) {
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 8) r.trail.shift();
+        }
+
+        // Yükselirken minik kuyruk kıvılcımları bırak
+        if (Math.random() < 0.45 * dt && particles.length < MAX_PARTICLES - 60) {
+          createParticle(r.x, r.y, rand(-0.35, 0.35), rand(0.4, 1.3), {
+            color: '#ffe29a',
+            size: rand(0.9, 1.4),
+            decay: rand(0.04, 0.07),
+            drag: 0.96,
+            gravity: 0.05,
+            twinkle: false,
+            maxTrail: 2
+          });
+        }
+
+        // Roket izi
+        if (r.trail.length > 1) {
+          for (let t = 1; t < r.trail.length; t++) {
+            const ratio = t / r.trail.length;
+            ctx.globalAlpha = ratio * 0.7;
+            ctx.strokeStyle = '#ffdf9e';
+            ctx.lineWidth = Math.max(0.8, ratio * 2.4);
+            ctx.beginPath();
+            ctx.moveTo(r.trail[t - 1].x, r.trail[t - 1].y);
+            ctx.lineTo(r.trail[t].x, r.trail[t].y);
+            ctx.stroke();
+          }
+        }
+
+        // Roket başı
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#fff9e6';
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (r.vy >= -0.8 || r.y <= r.ty) {
+          explode(r.x, r.y, r.palette);
+          rockets.splice(i, 1);
+        }
+      }
+
+      // Kıvılcımlar ve ışıltılar
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        const dragFactor = Math.pow(p.drag, dt);
+        p.vx *= dragFactor;
+        p.vy = p.vy * dragFactor + p.gravity * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.alpha -= p.decay * dt;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        if (sampleTrail) {
+          p.trail.push({ x: p.x, y: p.y });
+          if (p.trail.length > p.maxTrail) p.trail.shift();
+        }
+
+        // Sönmeye yakın gerçekçi göz kırpma
+        const blinking = p.twinkle && p.alpha < 0.58;
+        const visibleAlpha = blinking
+          ? (Math.random() < p.flickerRate ? Math.min(1, p.alpha * 1.45) : p.alpha * 0.18)
+          : p.alpha;
+
+        // Kuyruk çizgileri
+        if (p.trail.length > 1) {
+          for (let t = 1; t < p.trail.length; t++) {
+            const ratio = t / p.trail.length;
+            ctx.globalAlpha = Math.max(0, visibleAlpha * ratio * 0.62);
+            ctx.strokeStyle = p.color;
+            ctx.lineWidth = Math.max(0.7, p.size * ratio * 0.85);
+            ctx.beginPath();
+            ctx.moveTo(p.trail[t - 1].x, p.trail[t - 1].y);
+            ctx.lineTo(p.trail[t].x, p.trail[t].y);
+            ctx.stroke();
+          }
+          const last = p.trail[p.trail.length - 1];
+          ctx.globalAlpha = Math.max(0, visibleAlpha * 0.65);
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = Math.max(0.7, p.size * 0.85);
+          ctx.beginPath();
+          ctx.moveTo(last.x, last.y);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+        }
+
+        // Dış ışıltı halesi
+        ctx.globalAlpha = Math.max(0, visibleAlpha * 0.24);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 2.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Parlak çekirdek nokta
+        ctx.globalAlpha = Math.max(0, visibleAlpha);
+        ctx.fillStyle = blinking ? '#ffffff' : p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      requestAnimationFrame(animate);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        running = false;
+        clearScheduled();
+      } else if (!running) {
+        running = true;
+        lastTs = null;
+        requestAnimationFrame(animate);
+      }
+    });
+
+    // Açılışta hemen ikili bir karşılama atışı
+    launchRocket(0.16, 0.42);
+    schedule(() => launchRocket(0.58, 0.84), 320);
+    requestAnimationFrame(animate);
+  })();
+</script>
 </body>
 </html>
